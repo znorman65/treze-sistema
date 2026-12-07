@@ -1,0 +1,2054 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TREZE Módulo Moras" />
+  <title>Módulo Moras y Cuotas — TREZE / Escritorio Jurídico Zerpa Ponte</title>
+  <link rel="apple-touch-icon" href="../logo-treze.png" />
+  <link rel="icon" type="image/png" href="../logo-treze.png" />
+</head>
+<body>
+  <!-- MÓDULO INTEGRABLE: /mora/index.html (TREZE — CUOTAS MENSUALES & DÍAS HÁBILES PRO) -->
+  <div id="modulo-treze-moras" class="treze-moras-module" data-module="mora-cuotas" data-route="/mora/index.html">
+    <style>
+      .treze-moras-module {
+        --tm-carbon-950: #0a0a0a;
+        --tm-carbon-900: #111827;
+        --tm-navy-900: #0f172a;
+        --tm-gold-600: #996e05;
+        --tm-gold-500: #b8860b;
+        --tm-gold-400: #d4af37;
+        --tm-gold-300: #f3d266;
+        --tm-bg-card: #ffffff;
+        --tm-text-main: #0f172a;
+        --tm-text-muted: #475569;
+        --tm-border-soft: #cbd5e1;
+        --tm-green-bg: #ecfdf5;
+        --tm-green-border: #10b981;
+        --tm-green-text: #047857;
+        --tm-red-bg: #fef2f2;
+        --tm-red-border: #ef4444;
+        --tm-red-text: #b91c1c;
+
+        position: relative;
+        width: 100%;
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 14px 16px 32px;
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Arial, sans-serif;
+        color: var(--tm-text-main);
+      }
+
+      .treze-moras-module *,
+      .treze-moras-module *::before,
+      .treze-moras-module *::after {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .treze-moras-module .tm-hidden {
+        display: none !important;
+      }
+
+      .treze-moras-module input[type="text"],
+      .treze-moras-module input[type="number"],
+      .treze-moras-module input[type="date"],
+      .treze-moras-module input[type="month"],
+      .treze-moras-module input[type="tel"],
+      .treze-moras-module input[type="email"],
+      .treze-moras-module input[type="password"],
+      .treze-moras-module select,
+      .treze-moras-module textarea {
+        font-size: 16px;
+        font-family: inherit;
+        border-radius: 12px;
+        outline: none;
+      }
+
+      .treze-moras-module .tm-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .treze-moras-module .tm-form-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .treze-moras-module .tm-subtabs {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        background: var(--tm-carbon-950);
+        padding: 8px;
+        border-radius: 14px;
+        border: 1px solid rgba(212, 175, 55, 0.45);
+      }
+
+      .treze-moras-module .tm-subtab-btn {
+        flex: 1 1 130px;
+        min-height: 40px;
+        padding: 8px 12px;
+        border-radius: 10px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: #cbd5e1;
+        font-size: 12.5px;
+        font-weight: 800;
+        cursor: pointer;
+      }
+
+      .treze-moras-module .tm-subtab-btn.active {
+        background: linear-gradient(135deg, var(--tm-gold-300) 0%, var(--tm-gold-500) 100%);
+        color: var(--tm-carbon-950);
+      }
+
+      .treze-moras-module .tm-params-bar {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      @media (min-width: 560px) {
+        .treze-moras-module .tm-params-bar {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      .treze-moras-module .tm-param-box {
+        background: var(--tm-carbon-950);
+        border: 1px solid rgba(212, 175, 55, 0.45);
+        border-radius: 12px;
+        padding: 8px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .treze-moras-module .tm-param-label {
+        font-size: 11px;
+        font-weight: 800;
+        color: var(--tm-gold-300);
+        line-height: 1.25;
+      }
+
+      .treze-moras-module .tm-input-mini-dark {
+        width: 118px;
+        height: 36px;
+        background: var(--tm-carbon-900);
+        border: 1.5px solid var(--tm-gold-400);
+        color: #ffffff;
+        font-weight: 900;
+        text-align: right;
+        padding: 0 8px;
+      }
+
+      .treze-moras-module .tm-card {
+        background: var(--tm-bg-card);
+        border-radius: 18px;
+        padding: 16px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      }
+
+      .treze-moras-module .tm-card-dark {
+        background: linear-gradient(145deg, var(--tm-carbon-950) 0%, var(--tm-carbon-900) 100%);
+        color: #ffffff;
+        border: 1.5px solid rgba(212, 175, 55, 0.45);
+        border-radius: 18px;
+        padding: 16px;
+      }
+
+      .treze-moras-module .tm-banner {
+        background: linear-gradient(135deg, var(--tm-carbon-950) 0%, var(--tm-carbon-900) 100%);
+        color: #ffffff;
+        border-left: 5px solid var(--tm-gold-400);
+        border-radius: 14px;
+        padding: 12px 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .treze-moras-module .tm-banner h2 {
+        font-size: 15px;
+        font-weight: 900;
+        color: var(--tm-gold-300);
+        margin: 0;
+      }
+
+      .treze-moras-module .tm-banner p {
+        font-size: 12px;
+        color: #cbd5e1;
+        margin: 2px 0 0;
+      }
+
+      .treze-moras-module .tm-label {
+        display: block;
+        font-size: 11.5px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.45px;
+        color: var(--tm-gold-600);
+        margin-bottom: 6px;
+      }
+
+      .treze-moras-module .tm-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+
+      @media (min-width: 720px) {
+        .treze-moras-module .tm-kpi-grid {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+
+      .treze-moras-module .tm-kpi {
+        background: #ffffff;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 13px;
+      }
+
+      .treze-moras-module .tm-kpi.tm-kpi-dark {
+        background: linear-gradient(145deg, var(--tm-carbon-950) 0%, var(--tm-carbon-900) 100%);
+        border-color: var(--tm-gold-400);
+        color: #ffffff;
+      }
+
+      .treze-moras-module .tm-kpi-title {
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        color: var(--tm-text-muted);
+      }
+
+      .treze-moras-module .tm-kpi.tm-kpi-dark .tm-kpi-title {
+        color: var(--tm-gold-300);
+      }
+
+      .treze-moras-module .tm-kpi-num {
+        font-size: 20px;
+        font-weight: 900;
+        color: var(--tm-navy-900);
+        margin-top: 4px;
+      }
+
+      .treze-moras-module .tm-kpi.tm-kpi-dark .tm-kpi-num {
+        color: #ffffff;
+      }
+
+      .treze-moras-module .tm-kpi-sub {
+        display: block;
+        font-size: 11.5px;
+        color: var(--tm-text-muted);
+        margin-top: 4px;
+        font-weight: 700;
+      }
+
+      .treze-moras-module .tm-kpi.tm-kpi-dark .tm-kpi-sub {
+        color: #cbd5e1;
+      }
+
+      .treze-moras-module .tm-input,
+      .treze-moras-module .tm-select {
+        width: 100%;
+        height: 48px;
+        background: #ffffff;
+        border: 1.5px solid var(--tm-border-soft);
+        color: var(--tm-text-main);
+        padding: 0 12px;
+        font-weight: 600;
+      }
+
+      .treze-moras-module .tm-input:focus,
+      .treze-moras-module .tm-select:focus {
+        border-color: var(--tm-gold-500);
+        box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.22);
+      }
+
+      .treze-moras-module .tm-input-btn-row {
+        display: flex;
+        gap: 6px;
+      }
+
+      .treze-moras-module .tm-btn-auto {
+        height: 48px;
+        padding: 0 11px;
+        border-radius: 12px;
+        background: rgba(212, 175, 55, 0.18);
+        border: 1.5px solid var(--tm-gold-400);
+        color: var(--tm-gold-300);
+        font-size: 11.5px;
+        font-weight: 900;
+        cursor: pointer;
+      }
+
+      .treze-moras-module .tm-row-2 {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      @media (min-width: 600px) {
+        .treze-moras-module .tm-row-2 {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      .treze-moras-module .tm-row-3 {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      @media (min-width: 680px) {
+        .treze-moras-module .tm-row-3 {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      .treze-moras-module .tm-btn {
+        min-height: 44px;
+        padding: 8px 12px;
+        border-radius: 12px;
+        font-size: 13px;
+        font-weight: 800;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        border: none;
+      }
+
+      .treze-moras-module .tm-btn-gold {
+        background: linear-gradient(135deg, var(--tm-gold-300) 0%, var(--tm-gold-500) 100%);
+        color: var(--tm-carbon-950);
+        font-weight: 900;
+      }
+
+      .treze-moras-module .tm-btn-wa {
+        background: #065f46;
+        color: #ffffff;
+      }
+
+      .treze-moras-module .tm-btn-outline {
+        background: #f8fafc;
+        border: 1.5px solid var(--tm-navy-900);
+        color: var(--tm-navy-900);
+      }
+
+      .treze-moras-module .tm-btn-danger {
+        background: #fff1f2;
+        border: 1px solid #fecdd3;
+        color: #be123c;
+      }
+
+      .treze-moras-module .tm-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 6px;
+      }
+
+      .treze-moras-module .tm-chip {
+        min-height: 34px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        border: 1.5px solid var(--tm-gold-400);
+        background: rgba(212, 175, 55, 0.14);
+        color: var(--tm-gold-300);
+        font-size: 12px;
+        font-weight: 800;
+        cursor: pointer;
+      }
+
+      .treze-moras-module .tm-plazos-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+
+      @media (min-width: 720px) {
+        .treze-moras-module .tm-plazos-grid {
+          grid-template-columns: repeat(5, 1fr);
+        }
+      }
+
+      .treze-moras-module .tm-plazo-pill {
+        background: var(--tm-carbon-900);
+        border: 1px solid rgba(212, 175, 55, 0.4);
+        border-radius: 11px;
+        padding: 8px 10px;
+      }
+
+      .treze-moras-module .tm-plazo-pill span {
+        display: block;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #94a3b8;
+      }
+
+      .treze-moras-module .tm-plazo-pill strong {
+        display: block;
+        font-size: 13px;
+        font-weight: 900;
+        color: var(--tm-gold-300);
+        margin-top: 2px;
+      }
+
+      .treze-moras-module .tm-fin-3col {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        background: var(--tm-carbon-950);
+        color: #ffffff;
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        border-radius: 13px;
+        padding: 10px 8px;
+        text-align: center;
+      }
+
+      .treze-moras-module .tm-fin-cell span {
+        display: block;
+        font-size: 10px;
+        color: #94a3b8;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+
+      .treze-moras-module .tm-fin-cell strong {
+        display: block;
+        font-size: 13.5px;
+        font-weight: 900;
+        margin-top: 2px;
+      }
+
+      .treze-moras-module .tm-fin-cell small {
+        display: block;
+        font-size: 10px;
+        color: #cbd5e1;
+      }
+
+      .treze-moras-module .tm-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        border-radius: 14px;
+        border: 1.5px solid #cbd5e1;
+        background: #ffffff;
+      }
+
+      .treze-moras-module .tm-table {
+        width: 100%;
+        min-width: 740px;
+        border-collapse: collapse;
+        font-size: 12.5px;
+      }
+
+      .treze-moras-module .tm-table thead th {
+        background: var(--tm-carbon-950);
+        color: var(--tm-gold-300);
+        font-size: 10.5px;
+        font-weight: 800;
+        text-transform: uppercase;
+        padding: 10px 9px;
+        border-bottom: 2px solid var(--tm-gold-400);
+        text-align: left;
+      }
+
+      .treze-moras-module .tm-table tbody td {
+        padding: 9px;
+        border-bottom: 1px solid #e2e8f0;
+      }
+
+      .treze-moras-module .tm-table tfoot td {
+        background: #fbf5e6;
+        font-weight: 900;
+        padding: 10px 9px;
+        border-top: 2px solid var(--tm-gold-500);
+      }
+
+      .treze-moras-module .tm-clientes-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      @media (min-width: 820px) {
+        .treze-moras-module .tm-clientes-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      .treze-moras-module .tm-cliente-card {
+        background: #ffffff;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 18px;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .treze-moras-module .tm-cliente-card.con-mora {
+        border-top: 4px solid var(--tm-red-border);
+      }
+
+      .treze-moras-module .tm-cliente-card.al-dia {
+        border-top: 4px solid var(--tm-green-border);
+      }
+
+      .treze-moras-module .tm-exp-pill {
+        font-size: 11.5px;
+        font-weight: 900;
+        background: var(--tm-carbon-950);
+        color: var(--tm-gold-300);
+        border: 1px solid var(--tm-gold-400);
+        padding: 4px 10px;
+        border-radius: 8px;
+      }
+
+      .treze-moras-module .tm-badge {
+        font-size: 11px;
+        font-weight: 800;
+        padding: 4px 10px;
+        border-radius: 999px;
+        text-transform: uppercase;
+      }
+
+      .treze-moras-module .tm-badge.mora {
+        background: var(--tm-red-bg);
+        color: var(--tm-red-text);
+        border: 1px solid var(--tm-red-border);
+      }
+
+      .treze-moras-module .tm-badge.dia {
+        background: var(--tm-green-bg);
+        color: var(--tm-green-text);
+        border: 1px solid var(--tm-green-border);
+      }
+
+      .treze-moras-module .tm-cuotas-box {
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        padding: 8px 10px;
+        font-size: 12px;
+        max-height: 165px;
+        overflow-y: auto;
+      }
+
+      .treze-moras-module .tm-cuota-linea {
+        display: flex;
+        justify-content: space-between;
+        gap: 6px;
+        padding: 5px 0;
+        border-bottom: 1px dashed #cbd5e1;
+      }
+
+      .treze-moras-module .tm-cuota-linea:last-child {
+        border-bottom: none;
+      }
+
+      .treze-moras-module .tm-modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 1200;
+        background: rgba(10, 10, 10, 0.78);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+
+      .treze-moras-module .tm-modal-box {
+        width: 100%;
+        max-width: 640px;
+        max-height: 88vh;
+        overflow-y: auto;
+        background: #ffffff;
+        border: 2px solid var(--tm-gold-400);
+        border-radius: 20px;
+        padding: 18px;
+      }
+
+      .treze-moras-module .tm-toast {
+        position: fixed;
+        top: 18px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 1300;
+        background: var(--tm-carbon-950);
+        color: var(--tm-gold-300);
+        border: 1.5px solid var(--tm-gold-400);
+        padding: 10px 18px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 800;
+      }
+    </style>
+
+    <div class="tm-stack">
+      <div id="tmToast" class="tm-toast tm-hidden" role="status"></div>
+
+      <!-- Acceso integrado del módulo cuando se abre en modo standalone sin sesión previa -->
+      <div id="tmAuthCard" class="tm-card-dark tm-hidden" style="max-width:440px;margin:0 auto;width:100%;">
+        <h2 style="margin:0;color:var(--tm-gold-300);font-size:16px;font-weight:900;">Acceso Módulo Moras — TREZE</h2>
+        <p style="font-size:12px;color:#cbd5e1;margin:4px 0 12px;">Escritorio Jurídico Zerpa Ponte</p>
+        <form id="tmLoginForm" class="tm-form-stack">
+          <input type="email" id="tmLoginEmail" class="tm-input" placeholder="Correo autorizado" required />
+          <input type="password" id="tmLoginPass" class="tm-input" placeholder="Contraseña" required />
+          <button type="submit" id="tmBtnLogin" class="tm-btn tm-btn-gold">Ingresar al Módulo</button>
+        </form>
+        <div id="tmLoginError" style="color:#fca5a5;font-size:12px;font-weight:700;margin-top:8px;"></div>
+      </div>
+
+      <div id="tmModuleContent" class="tm-stack">
+        <div class="tm-subtabs" role="tablist" aria-label="Secciones del módulo de cuotas y mora">
+          <button type="button" class="tm-subtab-btn active" data-tm-view="Calculadora">Calcular Cuotas</button>
+          <button type="button" class="tm-subtab-btn" data-tm-view="Cartera">Cartera / Recibos</button>
+          <button type="button" class="tm-subtab-btn" data-tm-view="Respaldo">Excel / Backup</button>
+        </div>
+
+        <div class="tm-params-bar">
+          <div class="tm-param-box">
+            <span class="tm-param-label">Tasa BCV (1 USD = Bs.)</span>
+            <input type="number" id="tmInputTasaBCV" class="tm-input-mini-dark" step="0.01" min="0.01" inputmode="decimal" value="54.80" />
+          </div>
+          <div class="tm-param-box">
+            <span class="tm-param-label">Porcentaje Ref. Por Defecto (%)</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <input type="number" id="tmInputMoraGlobal" class="tm-input-mini-dark" step="0.001" min="0" max="10000" inputmode="decimal" value="12.00" />
+              <span style="color:var(--tm-gold-300);font-weight:900;">%</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="tmViewCalculadora" class="tm-stack">
+          <div class="tm-kpi-grid">
+            <div class="tm-kpi">
+              <span class="tm-kpi-title">Cuotas Vencidas (Capital)</span>
+              <div id="tmKpiCapitalUSD" class="tm-kpi-num">$ 0,00</div>
+              <span id="tmKpiCapitalVES" class="tm-kpi-sub">Bs. 0,00</span>
+            </div>
+            <div class="tm-kpi">
+              <span class="tm-kpi-title" style="color:var(--tm-red-text);">Mora (Días Háb. × %)</span>
+              <div id="tmKpiMoraUSD" class="tm-kpi-num" style="color:var(--tm-red-text);">$ 0,00</div>
+              <span id="tmKpiMoraVES" class="tm-kpi-sub">Bs. 0,00</span>
+            </div>
+            <div class="tm-kpi tm-kpi-dark">
+              <span class="tm-kpi-title">Total a Cobrar (USD)</span>
+              <div id="tmKpiTotalUSD" class="tm-kpi-num" style="color:var(--tm-gold-300);">$ 0,00</div>
+              <span id="tmKpiClientesCount" class="tm-kpi-sub">0 clientes con deuda</span>
+            </div>
+            <div class="tm-kpi tm-kpi-dark">
+              <span class="tm-kpi-title">Total a Cobrar (Bs. BCV)</span>
+              <div id="tmKpiTotalVES" class="tm-kpi-num">Bs. 0,00</div>
+              <span class="tm-kpi-sub">Actualizado al corte</span>
+            </div>
+          </div>
+
+          <div id="tmSecFormulario" class="tm-card tm-form-stack" style="border:2px solid var(--tm-gold-500);">
+            <div class="tm-banner">
+              <div>
+                <h2 id="tmFormTitulo">Calcular Cuotas Impagas + Días Hábiles Nac. × Porcentaje Referencial</h2>
+                <p>Escritorio Jurídico Zerpa Ponte — Días hábiles nacionales de Venezuela × porcentaje directo (sin dividir entre 365).</p>
+              </div>
+              <button type="button" id="tmBtnNuevoCliente" class="tm-btn tm-btn-gold">+ Nuevo Cliente</button>
+            </div>
+
+            <form id="tmFormCuenta" class="tm-form-stack">
+              <input type="hidden" id="tmEditUid" value="" />
+
+              <div class="tm-row-2">
+                <div>
+                  <label for="tmDeudor" class="tm-label">Nombre del Cliente / Deudor *</label>
+                  <input type="text" id="tmDeudor" class="tm-input" placeholder="Ej: Pedro Pérez" required />
+                </div>
+                <div>
+                  <label for="tmCedula" class="tm-label">Cédula / RIF / Inmueble / Local</label>
+                  <input type="text" id="tmCedula" class="tm-input" placeholder="Ej: V-14.230.910 / Torre A - Apto 4B" />
+                </div>
+              </div>
+
+              <div class="tm-row-3">
+                <div>
+                  <label for="tmExpediente" class="tm-label">N.° Contrato / Expediente *</label>
+                  <input type="text" id="tmExpediente" class="tm-input" value="EJZP-2026-" required />
+                </div>
+                <div>
+                  <label for="tmTelefono" class="tm-label">Teléfono WhatsApp</label>
+                  <input type="tel" id="tmTelefono" class="tm-input" placeholder="Ej: +584141234567" />
+                </div>
+                <div>
+                  <label for="tmConcepto" class="tm-label">Concepto de la Cuota Mensual *</label>
+                  <input type="text" id="tmConcepto" class="tm-input" value="Cuota Mensual / Canon" required />
+                </div>
+              </div>
+
+              <div class="tm-card-dark tm-form-stack">
+                <span class="tm-label" style="color:var(--tm-gold-300);">Parámetros de Cuotas, Días Hábiles Nacionales y Porcentaje</span>
+
+                <div class="tm-row-3">
+                  <div>
+                    <label for="tmMontoCuota" class="tm-label" style="color:#f3d266;">Monto Cada Cuota (USD $) *</label>
+                    <input type="number" id="tmMontoCuota" class="tm-input" step="0.01" min="0.01" value="50" required />
+                  </div>
+                  <div>
+                    <label for="tmMesInicio" class="tm-label" style="color:#e2e8f0;">Primer Mes Impago *</label>
+                    <input type="month" id="tmMesInicio" class="tm-input" required />
+                  </div>
+                  <div>
+                    <label for="tmMesFin" class="tm-label" style="color:#6ee7b7;">Última Cuota (Opcional)</label>
+                    <div class="tm-input-btn-row">
+                      <input type="month" id="tmMesFin" class="tm-input" />
+                      <button type="button" id="tmBtnMesFinAuto" class="tm-btn-auto">Auto</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="tm-row-2">
+                  <div>
+                    <label for="tmDiaVenc" class="tm-label" style="color:#e2e8f0;">Día Límite de Pago Mensual *</label>
+                    <input type="number" id="tmDiaVenc" class="tm-input" min="1" max="31" value="5" required />
+                  </div>
+                  <div>
+                    <label for="tmFechaPago" class="tm-label" style="color:#6ee7b7;">Fecha de Pago / Liquidación *</label>
+                    <input type="date" id="tmFechaPago" class="tm-input" required />
+                  </div>
+                </div>
+
+                <div class="tm-row-2">
+                  <div>
+                    <label id="tmLblValorTasa" for="tmValorTasa" class="tm-label" style="color:#f3d266;">Porcentaje Referencial (%) *</label>
+                    <input type="number" id="tmValorTasa" class="tm-input" step="0.001" min="0" max="10000" value="12" required />
+                  </div>
+                  <div>
+                    <label for="tmTipoCalculo" class="tm-label" style="color:#93c5fd;">Fórmula de Multiplicación *</label>
+                    <select id="tmTipoCalculo" class="tm-select">
+                      <option value="PCT_DIRECTO_HABILES">Días Hábiles Nac. × % Referencial Directo (Sin /365)</option>
+                      <option value="PCT_CAPITAL_HABILES">Cuota × Días Hábiles Nac. × % Directo (Sin /365)</option>
+                      <option value="FIJO_DIARIO_CONTINUO">Monto Fijo Diario ($ USD / día continuo)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="tm-chips">
+                  <button type="button" class="tm-chip" data-valor="1" data-tipo="PCT_DIRECTO_HABILES">1% Ref.</button>
+                  <button type="button" class="tm-chip" data-valor="3" data-tipo="PCT_DIRECTO_HABILES">3% Ref. (Civil)</button>
+                  <button type="button" class="tm-chip" data-valor="5" data-tipo="PCT_DIRECTO_HABILES">5% Ref.</button>
+                  <button type="button" class="tm-chip" data-valor="12" data-tipo="PCT_DIRECTO_HABILES">12% Ref. (Mercantil)</button>
+                  <button type="button" class="tm-chip" data-valor="18" data-tipo="PCT_DIRECTO_HABILES">18% Ref. (Convencional)</button>
+                  <button type="button" class="tm-chip" data-valor="24" data-tipo="PCT_DIRECTO_HABILES">24% Ref. (Bancaria)</button>
+                </div>
+
+                <div style="padding-top:10px;border-top:1px solid rgba(212,175,55,0.35);">
+                  <div class="tm-plazos-grid">
+                    <div class="tm-plazo-pill">
+                      <span>Meses Vencidos</span>
+                      <strong id="tmPrevMesesVencidos" style="color:#fca5a5;">0 meses</strong>
+                    </div>
+                    <div class="tm-plazo-pill">
+                      <span>Total Cuotas</span>
+                      <strong id="tmPrevCantidadCuotas">0 cuotas</strong>
+                    </div>
+                    <div class="tm-plazo-pill">
+                      <span>Última Cuota</span>
+                      <strong id="tmPrevFechaUltima" style="color:#6ee7b7;">—</strong>
+                    </div>
+                    <div class="tm-plazo-pill">
+                      <span>Días Hábiles Nac.</span>
+                      <strong id="tmPrevDiasHabiles" style="color:#93c5fd;">0 hábiles</strong>
+                    </div>
+                    <div class="tm-plazo-pill">
+                      <span>Factor / Día Hábil</span>
+                      <strong id="tmPrevFactorDia">$ 0,12 / háb.</strong>
+                    </div>
+                  </div>
+
+                  <div class="tm-fin-3col">
+                    <div class="tm-fin-cell">
+                      <span>Suma Cuotas</span>
+                      <strong id="tmPrevSumaCuotas">$ 0,00</strong>
+                      <small id="tmPrevSumaCuotasBS">Bs. 0,00</small>
+                    </div>
+                    <div class="tm-fin-cell">
+                      <span>Mora (Háb. × %)</span>
+                      <strong id="tmPrevSumaMora" style="color:#fca5a5;">$ 0,00</strong>
+                      <small id="tmPrevSumaMoraBS">Bs. 0,00</small>
+                    </div>
+                    <div class="tm-fin-cell">
+                      <span>Total a Pagar</span>
+                      <strong id="tmPrevGranTotal" style="color:var(--tm-gold-300);">$ 0,00</strong>
+                      <small id="tmPrevGranTotalBS">Bs. 0,00</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="tm-table-wrap">
+                <table class="tm-table">
+                  <thead>
+                    <tr>
+                      <th>Mes / Cuota</th>
+                      <th>Vencimiento</th>
+                      <th>Monto Cuota</th>
+                      <th>Días Mora</th>
+                      <th>Días Háb. Nac.</th>
+                      <th>Mora (Háb. × %)</th>
+                      <th>Subtotal ($)</th>
+                      <th>Subtotal Bs.</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tmTbodyPreview"></tbody>
+                  <tfoot id="tmTfootPreview"></tfoot>
+                </table>
+              </div>
+
+              <button type="submit" class="tm-btn tm-btn-gold" style="width:100%;min-height:50px;font-size:14.5px;">
+                <span id="tmBtnGuardarTxt">GUARDAR CUENTA DE CUOTAS EN BASE DE DATOS</span>
+              </button>
+              <button type="button" id="tmBtnCancelarEdicion" class="tm-btn tm-btn-outline tm-hidden" style="width:100%;">
+                Cancelar Edición
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <div id="tmViewCartera" class="tm-stack tm-hidden">
+          <div class="tm-banner">
+            <div>
+              <h2>Cartera de Clientes — Cuotas y Días Hábiles × Porcentaje</h2>
+              <p id="tmSubtituloCartera">Sincronización por documento UID en Firestore.</p>
+            </div>
+            <button type="button" id="tmBtnCorteHoy" class="tm-btn tm-btn-gold">Actualizar Corte a Hoy</button>
+          </div>
+
+          <div class="tm-card tm-row-2">
+            <div>
+              <label for="tmBuscarCartera" class="tm-label">Buscar Cliente, Cédula o Expediente</label>
+              <input type="text" id="tmBuscarCartera" class="tm-input" placeholder="Ej: Pedro Pérez, Torre A, EJZP..." />
+            </div>
+            <div>
+              <label for="tmFiltroCartera" class="tm-label">Filtrar por Situación</label>
+              <select id="tmFiltroCartera" class="tm-select">
+                <option value="TODOS">Todos los Clientes</option>
+                <option value="CON_DEUDA">Con Saldo Pendiente</option>
+                <option value="SOLVENTE">Solventes / Pagados</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="tmListaCartera" class="tm-clientes-grid"></div>
+        </div>
+
+        <div id="tmViewRespaldo" class="tm-stack tm-hidden">
+          <div class="tm-banner">
+            <div>
+              <h2>Exportación Excel (.CSV) y Respaldo</h2>
+              <p>Descargue reportes o fusione respaldos .JSON por UID.</p>
+            </div>
+          </div>
+
+          <div class="tm-card tm-form-stack">
+            <div class="tm-row-2">
+              <button type="button" id="tmBtnExportCSV" class="tm-btn tm-btn-gold">Descargar Excel Detallado (.CSV)</button>
+              <button type="button" id="tmBtnExportJSON" class="tm-btn tm-btn-outline">Descargar Base de Datos (.JSON)</button>
+            </div>
+            <button type="button" id="tmBtnBalanceWA" class="tm-btn tm-btn-wa">Enviar Balance General por WhatsApp</button>
+          </div>
+
+          <div class="tm-card tm-form-stack">
+            <label for="tmImportJSON" class="tm-label">Restaurar Respaldo (.JSON)</label>
+            <input type="file" id="tmImportJSON" accept=".json,application/json" class="tm-input" style="padding:10px;" />
+            <button type="button" id="tmBtnEjemplo" class="tm-btn tm-btn-danger">Restaurar Caso Ejemplo (Pedro Pérez — 12%)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL RECIBO -->
+      <div id="tmModalRecibo" class="tm-modal-backdrop tm-hidden" role="dialog" aria-modal="true">
+        <div class="tm-modal-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h3 style="margin:0;font-size:16px;font-weight:900;">Estado de Cuenta y Liquidación</h3>
+            <button type="button" id="tmCerrarRecibo" class="tm-btn tm-btn-outline">✕</button>
+          </div>
+          <div id="tmReciboBody" style="border:1px solid #cbd5e1;border-radius:12px;padding:14px;font-size:12.5px;"></div>
+          <div class="tm-row-2" style="margin-top:12px;">
+            <button type="button" id="tmReciboWA" class="tm-btn tm-btn-wa">Enviar WhatsApp</button>
+            <button type="button" id="tmReciboCopiar" class="tm-btn tm-btn-gold">Copiar Recibo</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL ABONO -->
+      <div id="tmModalAbono" class="tm-modal-backdrop tm-hidden" role="dialog" aria-modal="true">
+        <div class="tm-modal-box" style="max-width:440px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h3 style="margin:0;font-size:16px;font-weight:900;">Registrar Abono / Pago</h3>
+            <button type="button" id="tmCerrarAbono" class="tm-btn tm-btn-outline">✕</button>
+          </div>
+          <div id="tmAbonoInfo" class="tm-card-dark" style="padding:12px;margin-bottom:12px;font-size:12.5px;"></div>
+          <form id="tmFormAbono" class="tm-form-stack">
+            <input type="hidden" id="tmAbonoUid" value="" />
+            <div class="tm-row-2">
+              <div>
+                <label for="tmAbonoMonto" class="tm-label">Monto Abonado (USD $) *</label>
+                <input type="number" id="tmAbonoMonto" class="tm-input" step="0.01" min="0.01" required />
+              </div>
+              <div>
+                <label for="tmAbonoFecha" class="tm-label">Fecha de Pago *</label>
+                <input type="date" id="tmAbonoFecha" class="tm-input" required />
+              </div>
+            </div>
+            <div class="tm-row-2">
+              <div>
+                <label for="tmAbonoMetodo" class="tm-label">Método</label>
+                <select id="tmAbonoMetodo" class="tm-select">
+                  <option value="Efectivo USD">Efectivo USD ($)</option>
+                  <option value="Zelle">Zelle</option>
+                  <option value="Pago Móvil Bs.">Pago Móvil (Bs.)</option>
+                  <option value="Transferencia Bancaria">Transferencia Bancaria</option>
+                  <option value="Binance USDT">Binance USDT</option>
+                </select>
+              </div>
+              <div>
+                <label for="tmAbonoRef" class="tm-label">Referencia / Nota</label>
+                <input type="text" id="tmAbonoRef" class="tm-input" placeholder="Ej: Ref. 49201" />
+              </div>
+            </div>
+            <button type="submit" class="tm-btn tm-btn-gold" style="width:100%;">Guardar Abono</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const STORAGE_KEY = 'TREZE_CUOTAS_HABILES_DIRECTO_DB_V6';
+        const NL = String.fromCharCode(10);
+        const MESES_ES = [
+          'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+          'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+        ];
+
+        const CUENTAS_INICIALES = [
+          {
+            uid: 'cta_pedro_perez_directo_01',
+            expediente: 'EJZP-2026-ARR-001',
+            deudor: 'Pedro Pérez',
+            cedula: 'V-14.230.910',
+            telefono: '',
+            concepto: 'Cuota Mensual ($50/mes + Días Hábiles Nac. × 12% Directo)',
+            montoCuotaUSD: 50.0,
+            mesInicio: '2026-01',
+            mesFin: '',
+            diaVencimiento: 5,
+            fechaPago: '2026-12-06',
+            montoDiarioFijo: 12.0,
+            tipoCalculo: 'PCT_DIRECTO_HABILES',
+            abonos: []
+          }
+        ];
+
+        const state = {
+          tasaBCV: 54.8,
+          moraFijaGlobal: 12.0,
+          cuentas: [],
+          busqueda: '',
+          filtro: 'TODOS',
+          reciboTexto: '',
+          reciboTel: ''
+        };
+
+        window.PERMISOS_ACTUALES = window.PERMISOS_ACTUALES || {
+          isGod: true,
+          canEdit: true,
+          canDelete: true,
+          canExport: true
+        };
+
+        window.TREZE_CLOUD_HOOKS = window.TREZE_CLOUD_HOOKS || {
+          onSaveCliente: null,
+          onDeleteCliente: null,
+          onSaveConfig: null,
+          onRegistrarAbono: null,
+          onSyncNow: null
+        };
+
+        const root = document.getElementById('modulo-treze-moras');
+        const $ = (id) => root.querySelector('#' + id);
+
+        function hoyISO() {
+          const d = new Date();
+          return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function anioActualMesEnero() {
+          return `${new Date().getFullYear()}-01`;
+        }
+
+        function fmtFecha(iso) {
+          if (!iso || !iso.includes('-')) return iso || '—';
+          const [y, m, d] = iso.split('-');
+          return `${d}/${m}/${y}`;
+        }
+
+        function fmtUSD(val) {
+          return '$ ' + Number(val || 0).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function fmtVES(usd) {
+          const bs = Number(usd || 0) * (Number(state.tasaBCV) || 1);
+          return 'Bs. ' + bs.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function normalizar(txt) {
+          return String(txt || '')
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .trim();
+        }
+
+        function crearFechaValida(anio, mesZeroBased, dia) {
+          const ultimoDia = new Date(anio, mesZeroBased + 1, 0).getDate();
+          const dt = new Date(anio, mesZeroBased, Math.min(Math.max(1, dia), ultimoDia));
+          dt.setHours(0, 0, 0, 0);
+          return dt;
+        }
+
+        function fechaToISO(dt) {
+          return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+        }
+
+        function describirRegimen(tipo, valor) {
+          const v = Number(valor || 0).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 3 });
+          if (tipo === 'PCT_CAPITAL_HABILES') return `Cuota × Días Hábiles Nac. × ${v}% (Directo sin /365)`;
+          if (tipo === 'FIJO_DIARIO_CONTINUO') return `$ ${v} fijo / día continuo`;
+          return `Días Hábiles Nac. × ${v}% Referencial (Directo sin /365)`;
+        }
+
+        const cacheFeriadosVE = {};
+
+        function calcularDomingoPascua(anio) {
+          const a = anio % 19;
+          const b = Math.floor(anio / 100);
+          const c = anio % 100;
+          const d = Math.floor(b / 4);
+          const e = b % 4;
+          const f = Math.floor((b + 8) / 25);
+          const g = Math.floor((b - f + 1) / 3);
+          const h = (19 * a + b - d - g + 15) % 30;
+          const i = Math.floor(c / 4);
+          const k = c % 4;
+          const l = (32 + 2 * e + 2 * i - h - k) % 7;
+          const m = Math.floor((a + 11 * h + 22 * l) / 451);
+          const mes = Math.floor((h + l - 7 * m + 114) / 31) - 1;
+          const dia = ((h + l - 7 * m + 114) % 31) + 1;
+          const dt = new Date(anio, mes, dia);
+          dt.setHours(0, 0, 0, 0);
+          return dt;
+        }
+
+        function sumarDias(dt, dias) {
+          const res = new Date(dt.getTime());
+          res.setDate(res.getDate() + dias);
+          res.setHours(0, 0, 0, 0);
+          return res;
+        }
+
+        function obtenerFeriadosNacionalesVE(anio) {
+          if (cacheFeriadosVE[anio]) return cacheFeriadosVE[anio];
+          const set = new Set();
+          const addISO = (dt) => set.add(fechaToISO(dt));
+          const addFijo = (m, d) => addISO(new Date(anio, m - 1, d));
+          const addLunes = (m, d) => {
+            const dt = new Date(anio, m - 1, d);
+            dt.setHours(0, 0, 0, 0);
+            const dow = dt.getDay();
+            if (dow >= 2 && dow <= 5) addISO(sumarDias(dt, 8 - dow));
+            else if (dow === 1) addISO(dt);
+          };
+
+          addFijo(1, 1); addFijo(4, 19); addFijo(5, 1); addFijo(6, 24);
+          addFijo(7, 5); addFijo(7, 24); addFijo(10, 12);
+          addFijo(12, 24); addFijo(12, 25); addFijo(12, 31);
+
+          const pascua = calcularDomingoPascua(anio);
+          addISO(sumarDias(pascua, -48));
+          addISO(sumarDias(pascua, -47));
+          addISO(sumarDias(pascua, -3));
+          addISO(sumarDias(pascua, -2));
+          addISO(sumarDias(pascua, 43));
+          addISO(sumarDias(pascua, 64));
+
+          addLunes(1, 6); addLunes(1, 14); addLunes(3, 19);
+          addLunes(6, 29); addLunes(8, 15); addLunes(9, 11);
+          addLunes(11, 1); addLunes(11, 18); addLunes(12, 8);
+
+          cacheFeriadosVE[anio] = set;
+          return set;
+        }
+
+        function esDiaHabilVE(dt) {
+          const dow = dt.getDay();
+          if (dow === 0 || dow === 6) return false;
+          return !obtenerFeriadosNacionalesVE(dt.getFullYear()).has(fechaToISO(dt));
+        }
+
+        function contarDiasHabilesVE(desde, hasta) {
+          if (!desde || !hasta || hasta.getTime() <= desde.getTime()) return 0;
+          let count = 0;
+          let cursor = sumarDias(desde, 1);
+          const lim = hasta.getTime();
+          let guard = 0;
+          while (cursor.getTime() <= lim && guard < 8000) {
+            guard++;
+            if (esDiaHabilVE(cursor)) count++;
+            cursor.setDate(cursor.getDate() + 1);
+          }
+          return count;
+        }
+
+        function normalizarCuenta(c, idx = 0) {
+          return {
+            uid: String((c && c.uid) || '').trim() || `cta_gen_${Date.now()}_${idx}`,
+            expediente: String((c && c.expediente) || 'EJZP-2026-').trim(),
+            deudor: String((c && c.deudor) || 'Sin Nombre').trim(),
+            cedula: String((c && c.cedula) || '').trim(),
+            telefono: String((c && c.telefono) || '').trim(),
+            concepto: String((c && c.concepto) || 'Cuota Mensual / Canon').trim(),
+            montoCuotaUSD: Math.max(0, Number(c && c.montoCuotaUSD) || 0),
+            mesInicio: String((c && c.mesInicio) || anioActualMesEnero()),
+            mesFin: String((c && c.mesFin) || ''),
+            diaVencimiento: Math.min(31, Math.max(1, parseInt(c && c.diaVencimiento, 10) || 5)),
+            fechaPago: String((c && c.fechaPago) || hoyISO()),
+            montoDiarioFijo: Math.max(0, Number(c && c.montoDiarioFijo) || 0),
+            tipoCalculo: ['PCT_DIRECTO_HABILES', 'PCT_CAPITAL_HABILES', 'FIJO_DIARIO_CONTINUO'].includes(c && c.tipoCalculo)
+              ? c.tipoCalculo
+              : 'PCT_DIRECTO_HABILES',
+            abonos: Array.isArray(c && c.abonos) ? c.abonos : []
+          };
+        }
+
+        function deduplicarPorUID(lista) {
+          const map = new Map();
+          (Array.isArray(lista) ? lista : []).forEach((item, i) => {
+            const n = normalizarCuenta(item, i);
+            map.set(n.uid, n);
+          });
+          return Array.from(map.values());
+        }
+
+        function guardarLocal() {
+          try {
+            state.cuentas = deduplicarPorUID(state.cuentas);
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+              tasaBCV: state.tasaBCV,
+              moraFijaGlobal: state.moraFijaGlobal,
+              cuentas: state.cuentas
+            }));
+          } catch (e) {}
+        }
+
+        function cargarLocal() {
+          try {
+            const raw = window.localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (Number(parsed.tasaBCV) > 0) state.tasaBCV = Number(parsed.tasaBCV);
+              if (Number(parsed.moraFijaGlobal) >= 0) state.moraFijaGlobal = Number(parsed.moraFijaGlobal);
+              if (Array.isArray(parsed.cuentas) && parsed.cuentas.length > 0) {
+                state.cuentas = deduplicarPorUID(parsed.cuentas);
+                return;
+              }
+            }
+          } catch (e) {}
+          state.cuentas = deduplicarPorUID(CUENTAS_INICIALES);
+          guardarLocal();
+        }
+
+        function calcularCuotas(montoCuota, mesInicioStr, mesFinStr, diaVenc, fechaPagoStr, valorTasa, tipoCalculo = 'PCT_DIRECTO_HABILES') {
+          const cuota = Math.max(0, Number(montoCuota) || 0);
+          const tasa = Math.max(0, Number(valorTasa) || 0);
+          const dia = Math.min(31, Math.max(1, parseInt(diaVenc, 10) || 1));
+
+          if (!mesInicioStr || !fechaPagoStr || cuota <= 0) {
+            return {
+              cuotas: [], mesesVencidos: 0, fechaUltimaCuotaISO: '',
+              diasHabilesDesdePrimerMes: 0, totalDiasHabilesCuotas: 0,
+              totalCapital: 0, totalMora: 0, totalGeneral: 0,
+              moraDiariaPorCuota: 0, tipoCalculo, valorTasa: tasa
+            };
+          }
+
+          const [yIni, mIni] = mesInicioStr.split('-').map(Number);
+          const [yPag, mPag, dPag] = fechaPagoStr.split('-').map(Number);
+          const fechaCorte = new Date(yPag, mPag - 1, dPag);
+          fechaCorte.setHours(0, 0, 0, 0);
+
+          let tieneFin = false;
+          let yFin = 0, mFin = 0;
+          if (mesFinStr && mesFinStr.includes('-')) {
+            [yFin, mFin] = mesFinStr.split('-').map(Number);
+            tieneFin = true;
+          }
+
+          const factorDiarioUSD = tipoCalculo === 'PCT_CAPITAL_HABILES'
+            ? cuota * (tasa / 100)
+            : tipoCalculo === 'FIJO_DIARIO_CONTINUO'
+              ? tasa
+              : (tasa / 100);
+
+          const cuotas = [];
+          let curY = yIni;
+          let curM = mIni - 1;
+          let guard = 0;
+
+          while (guard < 240) {
+            guard++;
+            if (tieneFin && (curY > yFin || (curY === yFin && (curM + 1) > mFin))) break;
+            const fechaVenc = crearFechaValida(curY, curM, dia);
+            if (!tieneFin && fechaVenc.getTime() > fechaCorte.getTime()) break;
+
+            const diasMora = Math.max(0, Math.round((fechaCorte.getTime() - fechaVenc.getTime()) / 86400000));
+            const diasHabiles = contarDiasHabilesVE(fechaVenc, fechaCorte);
+            const interesMora = tipoCalculo === 'PCT_CAPITAL_HABILES'
+              ? diasHabiles * cuota * (tasa / 100)
+              : tipoCalculo === 'FIJO_DIARIO_CONTINUO'
+                ? diasHabiles * tasa
+                : (tasa === 1 ? diasHabiles : diasHabiles * (tasa / 100));
+
+            cuotas.push({
+              numero: cuotas.length + 1,
+              mesLabel: `${MESES_ES[curM]} ${curY}`,
+              fechaVencISO: fechaToISO(fechaVenc),
+              montoCuota: cuota,
+              diasMora,
+              diasHabiles,
+              interesMora,
+              subtotal: cuota + interesMora
+            });
+
+            curM++;
+            if (curM > 11) { curM = 0; curY++; }
+          }
+
+          const primerVenc = crearFechaValida(yIni, mIni - 1, dia);
+          const diasHabilesDesdePrimerMes = contarDiasHabilesVE(primerVenc, fechaCorte);
+          const factorDiaHabil = (tipoCalculo === 'PCT_DIRECTO_HABILES' && tasa === 1) ? 1 : factorDiarioUSD;
+          const totalCapital = cuotas.reduce((a, c) => a + c.montoCuota, 0);
+          const totalMora = diasHabilesDesdePrimerMes * factorDiaHabil;
+          const ultima = cuotas[cuotas.length - 1];
+
+          return {
+            cuotas,
+            mesesVencidos: cuotas.filter(c => c.diasMora > 0).length,
+            fechaUltimaCuotaISO: ultima ? ultima.fechaVencISO : (tieneFin ? fechaToISO(crearFechaValida(yFin, mFin - 1, dia)) : ''),
+            diasHabilesDesdePrimerMes,
+            totalDiasHabilesCuotas: diasHabilesDesdePrimerMes,
+            totalCapital,
+            totalMora,
+            totalGeneral: totalCapital + totalMora,
+            moraDiariaPorCuota: factorDiarioUSD,
+            tipoCalculo,
+            valorTasa: tasa
+          };
+        }
+
+        function estadoCliente(cta) {
+          const calc = calcularCuotas(
+            cta.montoCuotaUSD, cta.mesInicio, cta.mesFin || '',
+            cta.diaVencimiento, cta.fechaPago, cta.montoDiarioFijo, cta.tipoCalculo
+          );
+          const totalAbonado = (Array.isArray(cta.abonos) ? cta.abonos : [])
+            .reduce((a, b) => a + (Number(b.montoUSD) || 0), 0);
+          return {
+            ...calc,
+            totalAbonado,
+            saldoPendiente: Math.max(0, calc.totalGeneral - totalAbonado)
+          };
+        }
+
+        function toast(msg) {
+          const el = $('tmToast');
+          el.textContent = msg;
+          el.classList.remove('tm-hidden');
+          clearTimeout(window._tmToastTimer);
+          window._tmToastTimer = setTimeout(() => el.classList.add('tm-hidden'), 2400);
+        }
+
+        function cambiarSubvista(view) {
+          if (view === 'Respaldo' && !window.PERMISOS_ACTUALES.canExport) {
+            toast('Sin permiso para Excel / Backup');
+            return;
+          }
+          ['Calculadora', 'Cartera', 'Respaldo'].forEach((v) => {
+            $('tmView' + v).classList.toggle('tm-hidden', v !== view);
+          });
+          root.querySelectorAll('.tm-subtab-btn').forEach((b) => {
+            b.classList.toggle('active', b.dataset.tmView === view);
+          });
+          if (view === 'Cartera') renderCartera();
+        }
+
+        function renderPreview() {
+          const tipo = $('tmTipoCalculo').value;
+          $('tmLblValorTasa').textContent = tipo === 'FIJO_DIARIO_CONTINUO'
+            ? 'Monto Fijo Diario por Cuota ($/día) *'
+            : 'Porcentaje Referencial (%) *';
+
+          const calc = calcularCuotas(
+            parseFloat($('tmMontoCuota').value) || 0,
+            $('tmMesInicio').value,
+            $('tmMesFin').value,
+            parseInt($('tmDiaVenc').value, 10) || 1,
+            $('tmFechaPago').value,
+            parseFloat($('tmValorTasa').value) || 0,
+            tipo
+          );
+
+          $('tmPrevMesesVencidos').textContent = `${calc.mesesVencidos} mes(es)`;
+          $('tmPrevCantidadCuotas').textContent = `${calc.cuotas.length} cuota(s)`;
+          $('tmPrevFechaUltima').textContent = calc.fechaUltimaCuotaISO ? fmtFecha(calc.fechaUltimaCuotaISO) : '—';
+          $('tmPrevDiasHabiles').textContent = `${calc.diasHabilesDesdePrimerMes} hábiles`;
+          $('tmPrevFactorDia').textContent = `${fmtUSD(calc.moraDiariaPorCuota)} ${tipo === 'FIJO_DIARIO_CONTINUO' ? '/ día cont.' : '/ día háb.'}`;
+
+          $('tmPrevSumaCuotas').textContent = fmtUSD(calc.totalCapital);
+          $('tmPrevSumaCuotasBS').textContent = fmtVES(calc.totalCapital);
+          $('tmPrevSumaMora').textContent = fmtUSD(calc.totalMora);
+          $('tmPrevSumaMoraBS').textContent = fmtVES(calc.totalMora);
+          $('tmPrevGranTotal').textContent = fmtUSD(calc.totalGeneral);
+          $('tmPrevGranTotalBS').textContent = fmtVES(calc.totalGeneral);
+
+          const tbody = $('tmTbodyPreview');
+          const tfoot = $('tmTfootPreview');
+
+          if (!calc.cuotas.length) {
+            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:12px;color:#64748b;">Sin cuotas vencidas en el rango seleccionado.</td></tr>`;
+            tfoot.innerHTML = '';
+            return;
+          }
+
+          tbody.innerHTML = calc.cuotas.map((c) => `
+            <tr>
+              <td><strong>${c.numero}. ${c.mesLabel}</strong></td>
+              <td>${fmtFecha(c.fechaVencISO)}</td>
+              <td>${fmtUSD(c.montoCuota)}</td>
+              <td style="font-weight:800;color:${c.diasMora > 0 ? 'var(--tm-red-text)' : 'var(--tm-green-text)'};">${c.diasMora > 0 ? `${c.diasMora} días` : '0 días'}</td>
+              <td style="font-weight:800;color:#1d4ed8;">${c.diasHabiles} háb.</td>
+              <td style="font-weight:800;color:var(--tm-red-text);">+${fmtUSD(c.interesMora)}</td>
+              <td style="font-weight:900;">${fmtUSD(c.subtotal)}</td>
+              <td>${fmtVES(c.subtotal)}</td>
+            </tr>
+          `).join('');
+
+          tfoot.innerHTML = `
+            <tr>
+              <td colspan="2">TOTAL (${calc.cuotas.length} CUOTAS • ${calc.mesesVencidos} VENCIDOS)</td>
+              <td>${fmtUSD(calc.totalCapital)}</td>
+              <td>Últ. ${fmtFecha(calc.fechaUltimaCuotaISO)}</td>
+              <td style="color:#1d4ed8;">${calc.totalDiasHabilesCuotas} háb.</td>
+              <td style="color:var(--tm-red-text);">+${fmtUSD(calc.totalMora)}</td>
+              <td>${fmtUSD(calc.totalGeneral)}</td>
+              <td>${fmtVES(calc.totalGeneral)}</td>
+            </tr>
+          `;
+        }
+
+        function renderKPIs() {
+          let cap = 0, mora = 0, saldo = 0, deudores = 0;
+          state.cuentas.forEach((c) => {
+            const est = estadoCliente(c);
+            if (est.saldoPendiente > 0.009) deudores++;
+            cap += est.totalCapital;
+            mora += est.totalMora;
+            saldo += est.saldoPendiente;
+          });
+          $('tmKpiCapitalUSD').textContent = fmtUSD(cap);
+          $('tmKpiCapitalVES').textContent = fmtVES(cap);
+          $('tmKpiMoraUSD').textContent = fmtUSD(mora);
+          $('tmKpiMoraVES').textContent = fmtVES(mora);
+          $('tmKpiTotalUSD').textContent = fmtUSD(saldo);
+          $('tmKpiClientesCount').textContent = `${deudores} cliente(s) con deuda`;
+          $('tmKpiTotalVES').textContent = fmtVES(saldo);
+        }
+
+        function renderCartera() {
+          const q = normalizar(state.busqueda);
+          const lista = state.cuentas.filter((c) => {
+            const est = estadoCliente(c);
+            if (state.filtro === 'CON_DEUDA' && est.saldoPendiente <= 0.009) return false;
+            if (state.filtro === 'SOLVENTE' && est.saldoPendiente > 0.009) return false;
+            if (!q) return true;
+            return normalizar(`${c.deudor} ${c.cedula} ${c.expediente} ${c.concepto}`).includes(q);
+          });
+
+          $('tmSubtituloCartera').textContent = `Mostrando ${lista.length} de ${state.cuentas.length} clientes`;
+          const cont = $('tmListaCartera');
+
+          if (!lista.length) {
+            cont.innerHTML = `<div class="tm-card" style="text-align:center;"><strong>No hay clientes en esta vista</strong></div>`;
+            return;
+          }
+
+          const puedeEditar = Boolean(window.PERMISOS_ACTUALES && window.PERMISOS_ACTUALES.canEdit);
+          const puedeBorrar = Boolean(window.PERMISOS_ACTUALES && window.PERMISOS_ACTUALES.canDelete);
+
+          cont.innerHTML = lista.map((cta) => {
+            const est = estadoCliente(cta);
+            const solvente = est.saldoPendiente <= 0.009;
+            const reg = describirRegimen(est.tipoCalculo, cta.montoDiarioFijo);
+
+            return `
+              <article class="tm-cliente-card ${solvente ? 'al-dia' : 'con-mora'}">
+                <div class="tm-form-stack">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <span class="tm-exp-pill">${cta.expediente}</span>
+                    <span class="tm-badge ${solvente ? 'dia' : 'mora'}">${solvente ? 'Solvente' : `${est.mesesVencidos} Meses Vencidos`}</span>
+                  </div>
+                  <div>
+                    <h3 style="margin:0;font-size:16px;font-weight:800;">${cta.deudor}</h3>
+                    <div style="font-size:12.5px;color:#475569;">${cta.cedula ? `${cta.cedula} • ` : ''}${cta.concepto}</div>
+                  </div>
+                  <div style="font-size:12px;background:#fbf5e6;border:1px solid #d4af37;border-radius:10px;padding:8px 10px;line-height:1.45;">
+                    <strong>Cuota:</strong> ${fmtUSD(cta.montoCuotaUSD)}/mes (Día ${cta.diaVencimiento}) • <strong>Fórmula:</strong> ${reg}<br/>
+                    <strong>Días Hábiles Nac.:</strong> <span style="color:#1d4ed8;font-weight:800;">${est.totalDiasHabilesCuotas} háb.</span> • <strong>Corte:</strong> ${fmtFecha(cta.fechaPago)}
+                  </div>
+                  <div class="tm-cuotas-box">
+                    ${est.cuotas.map((m) => `
+                      <div class="tm-cuota-linea">
+                        <span><strong>${m.mesLabel}</strong> (${m.diasHabiles}h)</span>
+                        <span>${fmtUSD(m.montoCuota)} + <strong style="color:var(--tm-red-text);">${fmtUSD(m.interesMora)}</strong> = <strong>${fmtUSD(m.subtotal)}</strong></span>
+                      </div>
+                    `).join('') || '<div style="color:#64748b;">Sin cuotas vencidas.</div>'}
+                  </div>
+                  <div class="tm-fin-3col">
+                    <div class="tm-fin-cell"><span>Cuotas</span><strong>${fmtUSD(est.totalCapital)}</strong><small>${fmtVES(est.totalCapital)}</small></div>
+                    <div class="tm-fin-cell"><span>Mora</span><strong style="color:#fca5a5;">${fmtUSD(est.totalMora)}</strong><small>${fmtVES(est.totalMora)}</small></div>
+                    <div class="tm-fin-cell"><span>Saldo</span><strong style="color:var(--tm-gold-300);">${fmtUSD(est.saldoPendiente)}</strong><small>${fmtVES(est.saldoPendiente)}</small></div>
+                  </div>
+                </div>
+                <div class="tm-row-2">
+                  <button type="button" class="tm-btn tm-btn-wa" data-action="wa" data-uid="${cta.uid}">Recibo WhatsApp</button>
+                  <button type="button" class="tm-btn tm-btn-gold" data-action="recibo" data-uid="${cta.uid}">Ver Recibo</button>
+                  ${puedeEditar ? `<button type="button" class="tm-btn tm-btn-outline" data-action="abono" data-uid="${cta.uid}">Registrar Abono</button>` : ''}
+                  ${puedeEditar ? `
+                    <div style="display:grid;grid-template-columns:${puedeBorrar ? '1fr 1fr' : '1fr'};gap:6px;">
+                      <button type="button" class="tm-btn tm-btn-outline" data-action="editar" data-uid="${cta.uid}">Editar</button>
+                      ${puedeBorrar ? `<button type="button" class="tm-btn tm-btn-danger" data-action="borrar" data-uid="${cta.uid}">Borrar</button>` : ''}
+                    </div>
+                  ` : ''}
+                </div>
+              </article>
+            `;
+          }).join('');
+        }
+
+        function resetForm() {
+          $('tmEditUid').value = '';
+          $('tmFormTitulo').textContent = 'Calcular Cuotas Impagas + Días Hábiles Nac. × Porcentaje Referencial';
+          $('tmBtnGuardarTxt').textContent = 'GUARDAR CUENTA DE CUOTAS EN BASE DE DATOS';
+          $('tmBtnCancelarEdicion').classList.add('tm-hidden');
+          $('tmDeudor').value = '';
+          $('tmCedula').value = '';
+          $('tmExpediente').value = 'EJZP-2026-';
+          $('tmTelefono').value = '';
+          $('tmConcepto').value = 'Cuota Mensual / Canon';
+          $('tmMontoCuota').value = '50';
+          $('tmMesInicio').value = anioActualMesEnero();
+          $('tmMesFin').value = '';
+          $('tmDiaVenc').value = '5';
+          $('tmFechaPago').value = hoyISO();
+          $('tmValorTasa').value = state.moraFijaGlobal;
+          $('tmTipoCalculo').value = 'PCT_DIRECTO_HABILES';
+          renderPreview();
+        }
+
+        function abrirRecibo(uid, directoWA = false) {
+          const cta = state.cuentas.find((c) => c.uid === uid);
+          if (!cta) return;
+          const est = estadoCliente(cta);
+          const reg = describirRegimen(est.tipoCalculo, cta.montoDiarioFijo);
+
+          const texto = [
+            `*ESCRITORIO JURÍDICO ZERPA PONTE (TREZE)*`,
+            `*Cliente:* ${cta.deudor}${cta.cedula ? ` (${cta.cedula})` : ''}`,
+            `*Expediente:* ${cta.expediente}`,
+            `*Concepto:* ${cta.concepto}`,
+            `*Días Hábiles Nac.:* ${est.totalDiasHabilesCuotas} hábiles • *Fórmula:* ${reg}`,
+            ...est.cuotas.map((c) => `• ${c.mesLabel}: ${fmtUSD(c.montoCuota)} + Mora ${fmtUSD(c.interesMora)} = *${fmtUSD(c.subtotal)}*`),
+            `*TOTAL NETO A PAGAR:* *${fmtUSD(est.saldoPendiente)}* (${fmtVES(est.saldoPendiente)})`
+          ].join(NL);
+
+          state.reciboTexto = texto;
+          state.reciboTel = String(cta.telefono || '').replace(/\D/g, '');
+
+          if (directoWA) {
+            const base = state.reciboTel ? `https://wa.me/${state.reciboTel}` : 'https://wa.me/';
+            window.open(`${base}?text=${encodeURIComponent(texto)}`, '_blank', 'noopener,noreferrer');
+            return;
+          }
+
+          $('tmReciboBody').innerHTML = texto.split(NL).map((l) => `<div>${l.replace(/\*/g, '')}</div>`).join('');
+          $('tmModalRecibo').classList.remove('tm-hidden');
+        }
+
+        function abrirAbono(uid) {
+          const cta = state.cuentas.find((c) => c.uid === uid);
+          if (!cta) return;
+          const est = estadoCliente(cta);
+          $('tmAbonoUid').value = cta.uid;
+          $('tmAbonoMonto').value = est.saldoPendiente > 0 ? est.saldoPendiente.toFixed(2) : '';
+          $('tmAbonoFecha').value = hoyISO();
+          $('tmAbonoRef').value = '';
+          $('tmAbonoInfo').innerHTML = `
+            <div style="color:var(--tm-gold-300);font-weight:900;">${cta.deudor} (${cta.expediente})</div>
+            <div style="margin-top:4px;">Saldo pendiente: <strong>${fmtUSD(est.saldoPendiente)}</strong></div>
+          `;
+          $('tmModalAbono').classList.remove('tm-hidden');
+        }
+
+        function bindEvents() {
+          root.querySelectorAll('.tm-subtab-btn').forEach((b) => {
+            b.addEventListener('click', () => cambiarSubvista(b.dataset.tmView));
+          });
+
+          $('tmInputTasaBCV').addEventListener('input', (e) => {
+            const v = parseFloat(e.target.value);
+            state.tasaBCV = v > 0 ? v : 1;
+            guardarLocal();
+            renderPreview();
+            renderKPIs();
+            renderCartera();
+          });
+
+          $('tmInputMoraGlobal').addEventListener('input', (e) => {
+            const v = parseFloat(e.target.value);
+            state.moraFijaGlobal = (!Number.isNaN(v) && v >= 0) ? v : 0;
+            if (!$('tmEditUid').value) {
+              $('tmValorTasa').value = state.moraFijaGlobal;
+              renderPreview();
+            }
+            guardarLocal();
+          });
+
+          $('tmBtnMesFinAuto').addEventListener('click', () => {
+            $('tmMesFin').value = '';
+            renderPreview();
+          });
+
+          root.querySelectorAll('.tm-chip').forEach((chip) => {
+            chip.addEventListener('click', () => {
+              $('tmValorTasa').value = chip.dataset.valor;
+              $('tmTipoCalculo').value = chip.dataset.tipo;
+              renderPreview();
+            });
+          });
+
+          ['tmMontoCuota', 'tmMesInicio', 'tmMesFin', 'tmDiaVenc', 'tmFechaPago', 'tmValorTasa', 'tmTipoCalculo'].forEach((id) => {
+            $(id).addEventListener('input', renderPreview);
+            $(id).addEventListener('change', renderPreview);
+          });
+
+          $('tmBtnNuevoCliente').addEventListener('click', resetForm);
+          $('tmBtnCancelarEdicion').addEventListener('click', resetForm);
+
+          $('tmFormCuenta').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!window.PERMISOS_ACTUALES.canEdit) return toast('Sin permiso para guardar');
+            const editUid = $('tmEditUid').value;
+            const prev = editUid ? state.cuentas.find((c) => c.uid === editUid) : null;
+            const uid = editUid || `cta_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+
+            const cuenta = normalizarCuenta({
+              uid,
+              expediente: $('tmExpediente').value.trim().toUpperCase(),
+              deudor: $('tmDeudor').value.trim(),
+              cedula: $('tmCedula').value.trim(),
+              telefono: $('tmTelefono').value.trim(),
+              concepto: $('tmConcepto').value.trim(),
+              montoCuotaUSD: parseFloat($('tmMontoCuota').value) || 0,
+              mesInicio: $('tmMesInicio').value,
+              mesFin: $('tmMesFin').value || '',
+              diaVencimiento: parseInt($('tmDiaVenc').value, 10) || 5,
+              fechaPago: $('tmFechaPago').value,
+              montoDiarioFijo: parseFloat($('tmValorTasa').value) || 0,
+              tipoCalculo: $('tmTipoCalculo').value,
+              abonos: prev ? prev.abonos : []
+            });
+
+            if (editUid) {
+              const idx = state.cuentas.findIndex((c) => c.uid === editUid);
+              if (idx !== -1) state.cuentas[idx] = cuenta;
+              else state.cuentas.unshift(cuenta);
+            } else {
+              state.cuentas.unshift(cuenta);
+            }
+
+            guardarLocal();
+            resetForm();
+            renderKPIs();
+            renderCartera();
+            if (typeof window.TREZE_CLOUD_HOOKS.onSaveCliente === 'function') {
+              await window.TREZE_CLOUD_HOOKS.onSaveCliente(cuenta);
+            }
+            toast('Cuenta guardada en el módulo');
+          });
+
+          $('tmBuscarCartera').addEventListener('input', (e) => {
+            state.busqueda = e.target.value;
+            renderCartera();
+          });
+
+          $('tmFiltroCartera').addEventListener('change', (e) => {
+            state.filtro = e.target.value;
+            renderCartera();
+          });
+
+          $('tmListaCartera').addEventListener('click', async (e) => {
+            const btn = e.target.closest('button[data-action]');
+            if (!btn) return;
+            const { action, uid } = btn.dataset;
+            const cta = state.cuentas.find((c) => c.uid === uid);
+            if (!cta) return;
+
+            if (action === 'wa') abrirRecibo(uid, true);
+            else if (action === 'recibo') abrirRecibo(uid, false);
+            else if (action === 'abono') abrirAbono(uid);
+            else if (action === 'editar') {
+              $('tmEditUid').value = cta.uid;
+              $('tmFormTitulo').textContent = `Editando Cuotas de ${cta.deudor}`;
+              $('tmBtnGuardarTxt').textContent = 'ACTUALIZAR CUENTA Y RECALCULAR';
+              $('tmBtnCancelarEdicion').classList.remove('tm-hidden');
+              $('tmDeudor').value = cta.deudor;
+              $('tmCedula').value = cta.cedula;
+              $('tmExpediente').value = cta.expediente;
+              $('tmTelefono').value = cta.telefono;
+              $('tmConcepto').value = cta.concepto;
+              $('tmMontoCuota').value = cta.montoCuotaUSD;
+              $('tmMesInicio').value = cta.mesInicio;
+              $('tmMesFin').value = cta.mesFin || '';
+              $('tmDiaVenc').value = cta.diaVencimiento;
+              $('tmFechaPago').value = cta.fechaPago;
+              $('tmValorTasa').value = cta.montoDiarioFijo;
+              $('tmTipoCalculo').value = cta.tipoCalculo;
+              renderPreview();
+              cambiarSubvista('Calculadora');
+            } else if (action === 'borrar') {
+              if (!window.PERMISOS_ACTUALES.canDelete) return toast('Sin permiso para borrar');
+              state.cuentas = state.cuentas.filter((c) => c.uid !== uid);
+              guardarLocal();
+              renderKPIs();
+              renderCartera();
+              if (typeof window.TREZE_CLOUD_HOOKS.onDeleteCliente === 'function') {
+                await window.TREZE_CLOUD_HOOKS.onDeleteCliente(uid);
+              }
+              toast('Cliente eliminado');
+            }
+          });
+
+          $('tmBtnCorteHoy').addEventListener('click', async () => {
+            const hoy = hoyISO();
+            state.cuentas.forEach((c) => {
+              if (estadoCliente(c).saldoPendiente > 0.009) c.fechaPago = hoy;
+            });
+            guardarLocal();
+            renderKPIs();
+            renderCartera();
+            toast(`Corte actualizado al ${fmtFecha(hoy)}`);
+          });
+
+          $('tmCerrarRecibo').addEventListener('click', () => $('tmModalRecibo').classList.add('tm-hidden'));
+          $('tmCerrarAbono').addEventListener('click', () => $('tmModalAbono').classList.add('tm-hidden'));
+
+          $('tmReciboWA').addEventListener('click', () => {
+            const base = state.reciboTel ? `https://wa.me/${state.reciboTel}` : 'https://wa.me/';
+            window.open(`${base}?text=${encodeURIComponent(state.reciboTexto)}`, '_blank', 'noopener,noreferrer');
+          });
+
+          $('tmReciboCopiar').addEventListener('click', () => {
+            navigator.clipboard?.writeText(state.reciboTexto);
+            toast('Recibo copiado');
+          });
+
+          $('tmFormAbono').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const uid = $('tmAbonoUid').value;
+            const cta = state.cuentas.find((c) => c.uid === uid);
+            const monto = parseFloat($('tmAbonoMonto').value) || 0;
+            if (!cta || monto <= 0) return;
+
+            const abono = {
+              id: `ab_${Date.now()}`,
+              fecha: $('tmAbonoFecha').value || hoyISO(),
+              montoUSD: monto,
+              metodo: $('tmAbonoMetodo').value,
+              referencia: $('tmAbonoRef').value.trim()
+            };
+            cta.abonos.push(abono);
+            guardarLocal();
+            $('tmModalAbono').classList.add('tm-hidden');
+            renderKPIs();
+            renderCartera();
+            if (typeof window.TREZE_CLOUD_HOOKS.onRegistrarAbono === 'function') {
+              await window.TREZE_CLOUD_HOOKS.onRegistrarAbono(uid, abono, cta);
+            }
+            toast('Abono registrado');
+          });
+
+          $('tmBtnExportCSV').addEventListener('click', () => {
+            const headers = ['UID', 'Expediente', 'Deudor', 'Mes_Cuota', 'Monto_Cuota_USD', 'Dias_Habiles', 'Mora_USD', 'Subtotal_USD', 'Subtotal_Bs'];
+            const rows = [];
+            state.cuentas.forEach((c) => {
+              const est = estadoCliente(c);
+              est.cuotas.forEach((m) => {
+                rows.push([
+                  c.uid, c.expediente, c.deudor, m.mesLabel,
+                  m.montoCuota.toFixed(2), m.diasHabiles, m.interesMora.toFixed(2),
+                  m.subtotal.toFixed(2), (m.subtotal * state.tasaBCV).toFixed(2)
+                ].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(';'));
+              });
+            });
+            const blob = new Blob(['\uFEFF' + [headers.join(';'), ...rows].join(NL)], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `TREZE_Modulo_Moras_${hoyISO()}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+          });
+
+          $('tmBtnExportJSON').addEventListener('click', () => {
+            const blob = new Blob([JSON.stringify({
+              tasaBCV: state.tasaBCV,
+              moraFijaGlobal: state.moraFijaGlobal,
+              cuentas: state.cuentas
+            }, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `TREZE_Backup_Moras_${hoyISO()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+          });
+
+          $('tmBtnBalanceWA').addEventListener('click', () => {
+            let totS = 0;
+            state.cuentas.forEach((c) => { totS += estadoCliente(c).saldoPendiente; });
+            const msg = `*BALANCE MÓDULO MORAS TREZE*${NL}Total por cobrar: *${fmtUSD(totS)}* (${fmtVES(totS)})`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+          });
+
+          $('tmImportJSON').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+              try {
+                const parsed = JSON.parse(ev.target.result);
+                const arr = Array.isArray(parsed) ? parsed : parsed.cuentas;
+                if (!Array.isArray(arr)) return toast('JSON inválido');
+                state.cuentas = deduplicarPorUID([...state.cuentas, ...arr]);
+                guardarLocal();
+                renderKPIs();
+                renderCartera();
+                toast('Respaldo fusionado por UID');
+              } catch (_) {
+                toast('Error al leer JSON');
+              }
+            };
+            reader.readAsText(file);
+          });
+
+          $('tmBtnEjemplo').addEventListener('click', () => {
+            state.cuentas = deduplicarPorUID([...state.cuentas, ...CUENTAS_INICIALES]);
+            guardarLocal();
+            renderKPIs();
+            renderCartera();
+            toast('Caso ejemplo restaurado');
+          });
+        }
+
+        function initModule() {
+          cargarLocal();
+          $('tmInputTasaBCV').value = state.tasaBCV;
+          $('tmInputMoraGlobal').value = state.moraFijaGlobal;
+          resetForm();
+          renderKPIs();
+          renderCartera();
+          bindEvents();
+        }
+
+        window.refrescarDesdeNube = function (datosNube) {
+          if (datosNube) {
+            if (typeof datosNube.tasaBCV === 'number' && datosNube.tasaBCV > 0) state.tasaBCV = datosNube.tasaBCV;
+            if (typeof datosNube.moraFijaGlobal === 'number' && datosNube.moraFijaGlobal >= 0) state.moraFijaGlobal = datosNube.moraFijaGlobal;
+            if (Array.isArray(datosNube.cuentas)) state.cuentas = deduplicarPorUID(datosNube.cuentas);
+            guardarLocal();
+          } else {
+            cargarLocal();
+          }
+          $('tmInputTasaBCV').value = state.tasaBCV;
+          $('tmInputMoraGlobal').value = state.moraFijaGlobal;
+          renderPreview();
+          renderKPIs();
+          renderCartera();
+        };
+
+        window.aplicarPermisosUsuarioUI = function (p) {
+          window.PERMISOS_ACTUALES = {
+            isGod: Boolean(p && p.isGod),
+            canEdit: Boolean(p && p.canEdit),
+            canDelete: Boolean(p && p.canDelete),
+            canExport: Boolean(p && p.canExport)
+          };
+          $('tmSecFormulario').classList.toggle('tm-hidden', !window.PERMISOS_ACTUALES.canEdit);
+          renderCartera();
+        };
+
+        window.TrezeModuloMoras = {
+          mount(containerEl, options = {}) {
+            const target = typeof containerEl === 'string' ? document.querySelector(containerEl) : containerEl;
+            if (target && root.parentElement !== target) {
+              target.appendChild(root);
+            }
+            if (options.view) cambiarSubvista(options.view);
+            renderPreview();
+            renderKPIs();
+            renderCartera();
+            return root;
+          },
+          setView: cambiarSubvista,
+          refresh: () => {
+            renderPreview();
+            renderKPIs();
+            renderCartera();
+          },
+          getState: () => ({ ...state, cuentas: [...state.cuentas] })
+        };
+
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', initModule);
+        } else {
+          initModule();
+        }
+      })();
+    </script>
+
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+      import { getAuth, signInWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+      import {
+        getFirestore,
+        doc,
+        collection,
+        getDoc,
+        getDocs,
+        setDoc,
+        deleteDoc,
+        onSnapshot,
+        runTransaction
+      } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyABkHu_KEBx4Muz5sJKStWrlswmVMj4my0",
+        authDomain: "treze-sistema.firebaseapp.com",
+        projectId: "treze-sistema",
+        storageBucket: "treze-sistema.firebasestorage.app",
+        messagingSenderId: "18941685867",
+        appId: "1:18941685867:web:bd116c7ff53c6dfd03412e"
+      };
+
+      const CORREO_NIVEL_DIOS = "norman.zerpa@gmail.com";
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+
+      const CONFIG_DOC_REF = doc(db, "sistema_treze", "configuracion_v1");
+      const CLIENTES_COL_REF = collection(db, "sistema_treze", "cartera_clientes_v1", "clientes");
+
+      let clientesMapNube = new Map();
+      let configNube = null;
+      let unsubConfig = null;
+      let unsubClientes = null;
+
+      function clienteDocRef(uid) {
+        return doc(db, "sistema_treze", "cartera_clientes_v1", "clientes", uid);
+      }
+
+      function publicarEstadoNube() {
+        if (typeof window.refrescarDesdeNube === "function") {
+          window.refrescarDesdeNube({
+            tasaBCV: configNube && typeof configNube.tasaBCV === "number" ? configNube.tasaBCV : undefined,
+            moraFijaGlobal: configNube && typeof configNube.moraFijaGlobal === "number" ? configNube.moraFijaGlobal : undefined,
+            cuentas: Array.from(clientesMapNube.values())
+          });
+        }
+      }
+
+      window.TREZE_CLOUD_HOOKS.onSaveConfig = async function (cfg) {
+        if (!auth.currentUser || !(window.PERMISOS_ACTUALES && window.PERMISOS_ACTUALES.canEdit)) return;
+        await setDoc(CONFIG_DOC_REF, {
+          tasaBCV: Number(cfg.tasaBCV) || 1,
+          moraFijaGlobal: (!Number.isNaN(Number(cfg.moraFijaGlobal)) && Number(cfg.moraFijaGlobal) >= 0) ? Number(cfg.moraFijaGlobal) : 0,
+          updatedAt: new Date().toISOString(),
+          actualizadoPor: auth.currentUser.email
+        }, { merge: true });
+      };
+
+      window.TREZE_CLOUD_HOOKS.onSaveCliente = async function (cta) {
+        if (!auth.currentUser || !(window.PERMISOS_ACTUALES && window.PERMISOS_ACTUALES.canEdit) || !cta || !cta.uid) return;
+        const payload = {
+          ...cta,
+          updatedAt: new Date().toISOString(),
+          actualizadoPor: auth.currentUser.email
+        };
+        clientesMapNube.set(cta.uid, payload);
+        await setDoc(clienteDocRef(cta.uid), payload, { merge: true });
+      };
+
+      window.TREZE_CLOUD_HOOKS.onDeleteCliente = async function (uid) {
+        if (!auth.currentUser || !(window.PERMISOS_ACTUALES && window.PERMISOS_ACTUALES.canDelete) || !uid) return;
+        clientesMapNube.delete(uid);
+        await deleteDoc(clienteDocRef(uid));
+      };
+
+      window.TREZE_CLOUD_HOOKS.onRegistrarAbono = async function (uid, nuevoAbono, ctaFallback) {
+        if (!auth.currentUser || !(window.PERMISOS_ACTUALES && window.PERMISOS_ACTUALES.canEdit) || !uid || !nuevoAbono) return;
+        const ref = clienteDocRef(uid);
+        await runTransaction(db, async (transaction) => {
+          const snap = await transaction.get(ref);
+          const base = snap.exists() ? snap.data() : { ...ctaFallback, uid, abonos: [] };
+          const abonosActuales = Array.isArray(base.abonos) ? [...base.abonos] : [];
+          if (!abonosActuales.some((a) => a.id === nuevoAbono.id)) {
+            abonosActuales.push(nuevoAbono);
+          }
+          const actualizado = {
+            ...base,
+            uid,
+            abonos: abonosActuales,
+            updatedAt: new Date().toISOString(),
+            actualizadoPor: auth.currentUser.email
+          };
+          transaction.set(ref, actualizado, { merge: true });
+          clientesMapNube.set(uid, actualizado);
+        });
+        publicarEstadoNube();
+      };
+
+      window.TREZE_CLOUD_HOOKS.onSyncNow = async function () {
+        if (!auth.currentUser) return;
+        const cfgSnap = await getDoc(CONFIG_DOC_REF);
+        if (cfgSnap.exists()) configNube = cfgSnap.data();
+        const colSnap = await getDocs(CLIENTES_COL_REF);
+        const fresco = new Map();
+        colSnap.forEach((d) => {
+          const data = d.data();
+          if (data && data.uid) fresco.set(data.uid, data);
+        });
+        if (fresco.size > 0) clientesMapNube = fresco;
+        publicarEstadoNube();
+      };
+
+      async function iniciarEscucha() {
+        if (typeof unsubConfig === "function") unsubConfig();
+        if (typeof unsubClientes === "function") unsubClientes();
+
+        unsubConfig = onSnapshot(CONFIG_DOC_REF, (snap) => {
+          if (snap.exists()) {
+            configNube = snap.data() || {};
+            publicarEstadoNube();
+          }
+        });
+
+        unsubClientes = onSnapshot(CLIENTES_COL_REF, (snapshot) => {
+          snapshot.docChanges().forEach((change) => {
+            const data = change.doc.data();
+            const uid = (data && data.uid) || change.doc.id;
+            if (change.type === "added" || change.type === "modified") {
+              if (data) clientesMapNube.set(uid, { ...data, uid });
+            } else if (change.type === "removed") {
+              clientesMapNube.delete(uid);
+            }
+          });
+          publicarEstadoNube();
+        });
+      }
+
+      const authCard = document.getElementById("tmAuthCard");
+      const moduleContent = document.getElementById("tmModuleContent");
+      const loginForm = document.getElementById("tmLoginForm");
+
+      if (loginForm) {
+        loginForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const email = document.getElementById("tmLoginEmail").value.trim().toLowerCase();
+          const pass = document.getElementById("tmLoginPass").value;
+          const errEl = document.getElementById("tmLoginError");
+          const btn = document.getElementById("tmBtnLogin");
+          errEl.textContent = "";
+          btn.disabled = true;
+          btn.textContent = "Verificando...";
+          try {
+            await signInWithEmailAndPassword(auth, email, pass);
+          } catch (_) {
+            errEl.textContent = "Correo o contraseña incorrectos.";
+          } finally {
+            btn.disabled = false;
+            btn.textContent = "Ingresar al Módulo";
+          }
+        });
+      }
+
+      onAuthStateChanged(auth, async (user) => {
+        if (user) {
+          authCard?.classList.add("tm-hidden");
+          moduleContent?.classList.remove("tm-hidden");
+
+          const email = (user.email || "").toLowerCase();
+          let permisos = { isGod: false, canEdit: false, canDelete: false, canExport: false };
+          if (email === CORREO_NIVEL_DIOS) {
+            permisos = { isGod: true, canEdit: true, canDelete: true, canExport: true };
+          } else {
+            try {
+              const snap = await getDoc(doc(db, "permisos_usuarios", email));
+              if (snap.exists()) permisos = snap.data();
+            } catch (_) {}
+          }
+
+          if (typeof window.aplicarPermisosUsuarioUI === "function") {
+            window.aplicarPermisosUsuarioUI(permisos);
+          }
+          await iniciarEscucha();
+        } else {
+          // Si ya hay sesión o permisos inyectados por el shell anfitrión, no bloquea el módulo
+          const tieneSesionExterna = Boolean(window.TREZE_HOST_SESSION);
+          if (tieneSesionExterna) {
+            authCard?.classList.add("tm-hidden");
+            moduleContent?.classList.remove("tm-hidden");
+          } else {
+            moduleContent?.classList.add("tm-hidden");
+            authCard?.classList.remove("tm-hidden");
+          }
+        }
+      });
+    </script>
+  </div>
+</body>
+</html>
