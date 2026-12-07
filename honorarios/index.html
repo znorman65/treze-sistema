@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>TREZE • Honorarios Forenses — Escritorio Jurídico Zerpa Ponte</title>
+  <link rel="apple-touch-icon" href="../logo-treze.png" />
+  <link rel="icon" type="image/png" href="../logo-treze.png" />
+  <style>
+    :root {
+      --bg-950: #050506;
+      --bg-900: #0c0f17;
+      --bg-800: #131824;
+      --gold-300: #f3d266;
+      --gold-400: #d4af37;
+      --gold-500: #b8860b;
+      --text-100: #f8fafc;
+      --text-200: #e2e8f0;
+      --text-400: #94a3b8;
+      --border: rgba(212, 175, 55, 0.38);
+      --ok: #34d399;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: radial-gradient(circle at top, #17171b 0%, #060608 65%, #020203 100%);
+      color: var(--text-100);
+      padding: 16px 14px 44px 14px;
+    }
+
+    #treze-auth-guard {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: #050506;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .guard-card {
+      max-width: 360px;
+      width: 100%;
+      background: #0f1420;
+      border: 2px solid var(--gold-400);
+      border-radius: 18px;
+      padding: 22px 18px;
+    }
+
+    .guard-card p {
+      color: var(--gold-300);
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    .shell {
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: rgba(17, 24, 39, 0.94);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand img {
+      width: 46px;
+      height: 46px;
+      border-radius: 11px;
+      border: 1.5px solid var(--gold-400);
+      object-fit: contain;
+      background: #050506;
+    }
+
+    .brand h1 {
+      font-size: 0.98rem;
+      font-weight: 900;
+      color: var(--gold-300);
+    }
+
+    .brand p {
+      font-size: 0.76rem;
+      color: var(--text-200);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-portal {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--gold-400);
+      background: linear-gradient(135deg, var(--gold-300) 0%, var(--gold-500) 100%);
+      color: #050506;
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 900;
+    }
+
+    .btn-ghost {
+      min-height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 860px) {
+      .grid-main {
+        grid-template-columns: 1.15fr 0.85fr;
+        align-items: start;
+      }
+    }
+
+    .panel {
+      background: linear-gradient(160deg, var(--bg-900) 0%, var(--bg-800) 100%);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 16px;
+    }
+
+    .panel-title {
+      font-size: 0.98rem;
+      font-weight: 900;
+      color: var(--gold-300);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.22);
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 560px) {
+      .field-grid.two {
+        grid-template-columns: 1fr 1fr;
+      }
+      .field-grid.three {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text-200);
+      margin-bottom: 5px;
+    }
+
+    .field-group input,
+    .field-group select,
+    .field-group textarea {
+      width: 100%;
+      border-radius: 11px;
+      border: 1.5px solid #334155;
+      background: #070a10;
+      color: #ffffff;
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 10px 12px;
+      outline: none;
+    }
+
+    .field-group textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .field-group input:focus,
+    .field-group select:focus,
+    .field-group textarea:focus {
+      border-color: var(--gold-400);
+    }
+
+    .summary-box {
+      background: #070a10;
+      border: 1.5px solid rgba(212, 175, 55, 0.45);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      font-size: 0.88rem;
+      color: var(--text-200);
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.18);
+    }
+
+    .summary-row:last-child {
+      border-bottom: none;
+      padding-top: 10px;
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--gold-300);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .btn-gold {
+      min-height: 44px;
+      border: none;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--gold-300) 0%, var(--gold-500) 100%);
+      color: #050506;
+      font-size: 0.84rem;
+      font-weight: 900;
+      cursor: pointer;
+      padding: 0 12px;
+    }
+
+    .btn-dark {
+      min-height: 44px;
+      border-radius: 11px;
+      border: 1px solid #475569;
+      background: #182234;
+      color: #ffffff;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 0 12px;
+    }
+
+    .quote-preview {
+      background: #06080d;
+      border: 1px solid #293548;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: var(--text-200);
+      white-space: pre-wrap;
+      max-height: 290px;
+      overflow-y: auto;
+    }
+
+    .saved-list {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .saved-item {
+      background: #090d16;
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .saved-item strong {
+      display: block;
+      font-size: 0.88rem;
+      color: var(--gold-300);
+    }
+
+    .saved-item span {
+      font-size: 0.78rem;
+      color: var(--text-400);
+    }
+
+    .status-toast {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ok);
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="treze-auth-guard">
+    <div class="guard-card">
+      <p id="guard-msg">Verificando sesión activa en el Portal TREZE...</p>
+    </div>
+  </div>
+
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <img src="../logo-treze.png" alt="Logo TREZE" />
+        <div>
+          <h1>CALCULADORA FORENSE DE HONORARIOS</h1>
+          <p>Escritorio Jurídico Zerpa Ponte • Abg. Dr. Norman José Zerpa Ponte • INPREABOGADO 305.057</p>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <a href="../" class="btn-portal">← Portal TREZE</a>
+        <button type="button" id="btn-logout-mod" class="btn-ghost">Cerrar sesión</button>
+      </div>
+    </header>
+
+    <div class="grid-main">
+      <section class="panel">
+        <h2 class="panel-title">Parámetros del Cálculo de Honorarios</h2>
+
+        <div class="field-grid two" style="margin-bottom: 12px;">
+          <div class="field-group">
+            <label for="h-cliente">Cliente / Solicitante</label>
+            <input type="text" id="h-cliente" placeholder="Nombre o razón social" />
+          </div>
+          <div class="field-group">
+            <label for="h-area">Área Jurídica</label>
+            <select id="h-area">
+              <option value="Civil y Mercantil">Civil y Mercantil</option>
+              <option value="Penal y Procesal Penal">Penal y Procesal Penal</option>
+              <option value="Laboral y Seguridad Social">Laboral y Seguridad Social</option>
+              <option value="Familia y LOPNNA">Familia y LOPNNA</option>
+              <option value="Administrativo y Contencioso">Administrativo y Contencioso</option>
+              <option value="Constitucional y Amparo">Constitucional y Amparo</option>
+              <option value="Tributario y Aduanero">Tributario y Aduanero</option>
+              <option value="Inmobiliario y Registral">Inmobiliario y Registral</option>
+              <option value="Seguridad Ciudadana / Asesoría">Seguridad Ciudadana / Asesoría</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-grid three" style="margin-bottom: 12px;">
+          <div class="field-group">
+            <label for="h-modalidad">Modalidad de Cobro</label>
+            <select id="h-modalidad">
+              <option value="consulta">Consulta / Dictamen (USD)</option>
+              <option value="hora">Por Hora de Trabajo (USD)</option>
+              <option value="diligencia">Diligencia / Escrito (USD)</option>
+              <option value="sesion">Audiencia / Acto Procesal (USD)</option>
+              <option value="fase">Etapa o Instancia (USD)</option>
+              <option value="cuantia">Porcentaje sobre Cuantía (%)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="h-base">Tarifa Base (USD) o % Cuantía</label>
+            <input type="number" id="h-base" step="0.01" min="0" value="80" />
+          </div>
+          <div class="field-group">
+            <label for="h-unidades">Unidades / Cuantía (USD)</label>
+            <input type="number" id="h-unidades" step="0.01" min="0" value="1" />
+          </div>
+        </div>
+
+        <div class="field-grid three" style="margin-bottom: 12px;">
+          <div class="field-group">
+            <label for="h-complejidad">Complejidad</label>
+            <select id="h-complejidad">
+              <option value="1">Estándar (x1.00)</option>
+              <option value="1.25">Media-Alta (x1.25)</option>
+              <option value="1.5">Alta Complejidad (x1.50)</option>
+              <option value="2">Urgente / Alta Exposición (x2.00)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="h-traslado">Traslado / Viáticos (USD)</label>
+            <input type="number" id="h-traslado" step="0.01" min="0" value="0" />
+          </div>
+          <div class="field-group">
+            <label for="h-tasa">Tasa Referencial (Bs. / USD)</label>
+            <input type="number" id="h-tasa" step="0.01" min="0" value="48.50" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="h-notas">Alcance del Servicio / Observaciones</label>
+          <textarea id="h-notas" placeholder="Detalle de actuaciones, órgano, urgencia o condiciones de pago..."></textarea>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="btn-guardar-honorario" class="btn-gold">Guardar Estimación</button>
+          <button type="button" id="btn-limpiar-honorario" class="btn-dark">Limpiar Campos</button>
+        </div>
+        <div id="h-status" class="status-toast"></div>
+      </section>
+
+      <aside class="panel">
+        <h2 class="panel-title">Resumen y Cotización para WhatsApp</h2>
+
+        <div class="summary-box">
+          <div class="summary-row">
+            <span>Honorarios calculados (USD)</span>
+            <strong id="out-subtotal-usd">$ 0.00</strong>
+          </div>
+          <div class="summary-row">
+            <span>Traslado / Viáticos (USD)</span>
+            <strong id="out-traslado-usd">$ 0.00</strong>
+          </div>
+          <div class="summary-row">
+            <span>Total Estimado (USD)</span>
+            <span id="out-total-usd">$ 0.00</span>
+          </div>
+          <div class="summary-row">
+            <span>Equivalente Referencial (Bs.)</span>
+            <span id="out-total-bs">Bs. 0,00</span>
+          </div>
+        </div>
+
+        <div id="quote-text" class="quote-preview"></div>
+
+        <div class="btn-row">
+          <button type="button" id="btn-copiar-quote" class="btn-gold">Copiar Texto WhatsApp</button>
+          <button type="button" id="btn-exportar-json" class="btn-dark">Exportar JSON</button>
+        </div>
+      </aside>
+    </div>
+
+    <section class="panel" style="margin-top: 16px;">
+      <h2 class="panel-title">Estimaciones Guardadas en Este Equipo</h2>
+      <div id="saved-honorarios-list" class="saved-list"></div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyABkHu_KEBx4Muz5sJKStWrlswmVMj4my0",
+      authDomain: "treze-sistema.firebaseapp.com",
+      projectId: "treze-sistema",
+      storageBucket: "treze-sistema.firebasestorage.app",
+      messagingSenderId: "18941685867",
+      appId: "1:18941685867:web:bd116c7ff53c6dfd03412e"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    onAuthStateChanged(auth, (user) => {
+      if (!user) {
+        window.location.replace("../");
+        return;
+      }
+      document.getElementById("treze-auth-guard").style.display = "none";
+    });
+
+    document.getElementById("btn-logout-mod").addEventListener("click", async () => {
+      await signOut(auth);
+      window.location.replace("../");
+    });
+
+    const STORAGE_KEY = "treze_ejzp_honorarios_v3";
+
+    const els = {
+      cliente: document.getElementById("h-cliente"),
+      area: document.getElementById("h-area"),
+      modalidad: document.getElementById("h-modalidad"),
+      base: document.getElementById("h-base"),
+      unidades: document.getElementById("h-unidades"),
+      complejidad: document.getElementById("h-complejidad"),
+      traslado: document.getElementById("h-traslado"),
+      tasa: document.getElementById("h-tasa"),
+      notas: document.getElementById("h-notas"),
+      subUsd: document.getElementById("out-subtotal-usd"),
+      trasUsd: document.getElementById("out-traslado-usd"),
+      totUsd: document.getElementById("out-total-usd"),
+      totBs: document.getElementById("out-total-bs"),
+      quote: document.getElementById("quote-text"),
+      status: document.getElementById("h-status"),
+      list: document.getElementById("saved-honorarios-list")
+    };
+
+    function fmtUsd(n) {
+      return "$ " + Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function fmtBs(n) {
+      return "Bs. " + Number(n || 0).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function calcular() {
+      const mod = els.modalidad.value;
+      const base = parseFloat(els.base.value) || 0;
+      const unidades = parseFloat(els.unidades.value) || 0;
+      const mult = parseFloat(els.complejidad.value) || 1;
+      const traslado = parseFloat(els.traslado.value) || 0;
+      const tasa = parseFloat(els.tasa.value) || 0;
+
+      const subtotalUsd = mod === "cuantia"
+        ? unidades * (base / 100) * mult
+        : base * unidades * mult;
+
+      const totalUsd = subtotalUsd + traslado;
+      const totalBs = totalUsd * tasa;
+
+      els.subUsd.textContent = fmtUsd(subtotalUsd);
+      els.trasUsd.textContent = fmtUsd(traslado);
+      els.totUsd.textContent = fmtUsd(totalUsd);
+      els.totBs.textContent = fmtBs(totalBs);
+
+      const clienteTxt = els.cliente.value.trim() || "Cliente por confirmar";
+      const notasTxt = els.notas.value.trim();
+
+      const texto = [
+        "*ESCRITORIO JURÍDICO ZERPA PONTE*",
+        "Abg. Dr. Norman José Zerpa Ponte | INPREABOGADO 305.057",
+        "----------------------------------------",
+        `*Estimación de Honorarios — ${els.area.value}*`,
+        `Solicitante: ${clienteTxt}`,
+        `Modalidad: ${els.modalidad.options[els.modalidad.selectedIndex].text}`,
+        `Honorarios: ${fmtUsd(subtotalUsd)}`,
+        `Traslado/Viáticos: ${fmtUsd(traslado)}`,
+        `*Total Estimado: ${fmtUsd(totalUsd)}* (${fmtBs(totalBs)})`,
+        notasTxt ? `Observaciones: ${notasTxt}` : ""
+      ].filter(Boolean).join("\n");
+
+      els.quote.textContent = texto;
+      return { subtotalUsd, traslado, totalUsd, totalBs, texto };
+    }
+
+    function leerGuardados() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function escribirGuardados(items) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      renderGuardados();
+    }
+
+    function renderGuardados() {
+      const items = leerGuardados();
+      if (!items.length) {
+        els.list.innerHTML = `<span style="color:#94a3b8;font-size:0.84rem;">Aún no hay estimaciones guardadas.</span>`;
+        return;
+      }
+      els.list.innerHTML = items.map((it, idx) => `
+        <div class="saved-item">
+          <div>
+            <strong>${it.cliente || "Sin nombre"} — ${it.area}</strong>
+            <span>${it.fecha} • Total: ${fmtUsd(it.totalUsd)} (${fmtBs(it.totalBs)})</span>
+          </div>
+          <button type="button" class="btn-dark" data-del="${idx}">Eliminar</button>
+        </div>
+      `).join("");
+
+      els.list.querySelectorAll("[data-del]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.getAttribute("data-del"));
+          const next = leerGuardados().filter((_, index) => index !== i);
+          escribirGuardados(next);
+        });
+      });
+    }
+
+    [els.cliente, els.area, els.modalidad, els.base, els.unidades, els.complejidad, els.traslado, els.tasa, els.notas]
+      .forEach((input) => input.addEventListener("input", calcular));
+
+    document.getElementById("btn-guardar-honorario").addEventListener("click", () => {
+      const calc = calcular();
+      const items = leerGuardados();
+      items.unshift({
+        cliente: els.cliente.value.trim(),
+        area: els.area.value,
+        totalUsd: calc.totalUsd,
+        totalBs: calc.totalBs,
+        fecha: new Date().toLocaleDateString("es-VE")
+      });
+      escribirGuardados(items);
+      els.status.textContent = "Estimación guardada correctamente.";
+      setTimeout(() => { els.status.textContent = ""; }, 2500);
+    });
+
+    document.getElementById("btn-limpiar-honorario").addEventListener("click", () => {
+      els.cliente.value = "";
+      els.base.value = "80";
+      els.unidades.value = "1";
+      els.complejidad.value = "1";
+      els.traslado.value = "0";
+      els.notas.value = "";
+      calcular();
+    });
+
+    document.getElementById("btn-copiar-quote").addEventListener("click", async () => {
+      const { texto } = calcular();
+      try {
+        await navigator.clipboard.writeText(texto);
+        els.status.textContent = "Cotización copiada al portapapeles.";
+      } catch {
+        els.status.textContent = "Seleccione y copie el texto desde el recuadro.";
+      }
+      setTimeout(() => { els.status.textContent = ""; }, 2500);
+    });
+
+    document.getElementById("btn-exportar-json").addEventListener("click", () => {
+      const payload = {
+        generado: new Date().toISOString(),
+        actual: calcular(),
+        guardados: leerGuardados()
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "honorarios_ejzp.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    calcular();
+    renderGuardados();
+  </script>
+</body>
+</html>
