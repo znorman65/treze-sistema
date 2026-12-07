@@ -448,10 +448,23 @@
   <div
     id="modal-permisos-god"
     style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:999999; align-items:center; justify-content:center; padding:16px;">
-    <div style="background:#fff; color:#111; width:100%; max-width:560px; border-radius:12px; padding:20px; box-shadow:0 12px 32px rgba(0,0,0,0.3); max-height:90vh; overflow-y:auto;">
+    <div style="background:#fff; color:#111; width:100%; max-width:600px; border-radius:12px; padding:20px; box-shadow:0 12px 32px rgba(0,0,0,0.3); max-height:90vh; overflow-y:auto;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
         <h3 style="margin:0; font-size:18px;">Gestión de Permisos (Nivel Dios)</h3>
         <button type="button" id="btn-cerrar-modal-permisos-god" style="border:none; background:#eee; padding:4px 10px; border-radius:6px; cursor:pointer;">✕</button>
+      </div>
+
+      <!-- Listado rápido de usuarios existentes en Firestore -->
+      <div style="margin-bottom:14px; border:1px solid #e2e8f0; border-radius:8px; padding:10px; background:#f8fafc;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span style="font-size:12.5px; font-weight:700; color:#0f172a;">Usuarios registrados en <code>permisos_usuarios</code></span>
+          <button type="button" id="btn-listar-usuarios-permisos" style="padding:4px 10px; font-size:12px; border:1px solid #cbd5e1; background:#fff; border-radius:6px; cursor:pointer; font-weight:600;">
+            ↻ Listar usuarios
+          </button>
+        </div>
+        <div id="god-perm-lista-usuarios" style="display:flex; flex-direction:column; gap:5px; max-height:150px; overflow-y:auto; font-size:12px;">
+          <span style="color:#64748b;">Pulse "Listar usuarios" para ver las cuentas configuradas.</span>
+        </div>
       </div>
 
       <div style="display:grid; gap:10px; margin-bottom:14px;">
@@ -481,7 +494,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, doc, getDoc, getDocs, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyABkHu_KEBx4Muz5sJKStWrlswmVMj4my0",
@@ -617,6 +630,14 @@
     }
 
     window.TREZE_PORTAL_FIRESTORE_API = {
+      async listarUsuariosPermisos() {
+        const snap = await getDocs(collection(db, "permisos_usuarios"));
+        const lista = [];
+        snap.forEach((docSnap) => {
+          lista.push({ id: docSnap.id, data: docSnap.data() || {} });
+        });
+        return lista;
+      },
       async cargarPermisoUsuario(email) {
         const mail = normalizarEmail(email);
         const snap = await getDoc(doc(db, "permisos_usuarios", mail));
@@ -755,6 +776,76 @@
       el.style.color = esError ? "#b91c1c" : "#15803d";
     }
 
+    function aplicarDatosAlFormulario(docData) {
+      document.getElementById("god-perm-activo").checked = docData.activo !== false;
+      document.getElementById("god-perm-isgod").checked = Boolean(docData.isGod);
+      renderizarMatrizModulos(docData);
+    }
+
+    async function listarTodosLosUsuarios() {
+      const listaEl = document.getElementById("god-perm-lista-usuarios");
+      if (!listaEl) return;
+      if (!window.TREZE_PORTAL_FIRESTORE_API) {
+        setEstado("Firestore no está inicializado en esta vista.", true);
+        return;
+      }
+
+      try {
+        listaEl.innerHTML = '<span style="color:#64748b;">Consultando usuarios en Firestore...</span>';
+        const docs = await window.TREZE_PORTAL_FIRESTORE_API.listarUsuariosPermisos();
+        if (!docs.length) {
+          listaEl.innerHTML = '<span style="color:#64748b;">Aún no hay usuarios guardados en permisos_usuarios.</span>';
+          return;
+        }
+
+        const items = docs.map((item) => {
+          const d = item.data || {};
+          const email = String(d.email || item.id).trim().toLowerCase();
+          const activo = d.activo !== false;
+          const esGod = Boolean(d.isGod);
+          const mods = Object.keys(d.modulosPermitidos || {}).filter((k) => d.modulosPermitidos[k]);
+          return { email, activo, esGod, mods, raw: d };
+        });
+
+        items.sort((a, b) => a.email.localeCompare(b.email));
+
+        listaEl.innerHTML = items.map((u) => {
+          const badgeEstado = u.esGod
+            ? '<span style="background:#fef3c7;color:#92400e;padding:2px 6px;border-radius:4px;font-weight:700;">NIVEL DIOS</span>'
+            : u.activo
+              ? '<span style="background:#dcfce7;color:#166534;padding:2px 6px;border-radius:4px;font-weight:700;">ACTIVO</span>'
+              : '<span style="background:#fee2e2;color:#991b1b;padding:2px 6px;border-radius:4px;font-weight:700;">SUSPENDIDO</span>';
+
+          const resumenMods = u.esGod ? "Todos los módulos" : (u.mods.length ? u.mods.join(", ") : "Sin módulos");
+
+          return `
+            <button type="button" class="god-user-row-btn" data-user-email="${u.email}"
+              style="display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;cursor:pointer;">
+              <span>
+                <strong style="color:#0f172a;">${u.email}</strong>
+                <small style="display:block;color:#475569;">${resumenMods}</small>
+              </span>
+              ${badgeEstado}
+            </button>
+          `;
+        }).join("");
+
+        listaEl.querySelectorAll(".god-user-row-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const mail = btn.getAttribute("data-user-email");
+            const found = items.find((x) => x.email === mail);
+            document.getElementById("god-perm-email").value = mail;
+            if (found) {
+              aplicarDatosAlFormulario(found.raw);
+              setEstado("Usuario seleccionado: " + mail);
+            }
+          });
+        });
+      } catch (e) {
+        listaEl.innerHTML = '<span style="color:#b91c1c;">Error al listar: ' + (e.message || e) + '</span>';
+      }
+    }
+
     async function cargarDocumentoUsuario() {
       const emailInput = document.getElementById("god-perm-email");
       const email = String((emailInput && emailInput.value) || "").trim().toLowerCase();
@@ -774,9 +865,7 @@
           ? res.data
           : { activo: true, isGod: false, modulosPermitidos: {}, permisosPorModulo: {} };
 
-        document.getElementById("god-perm-activo").checked = docData.activo !== false;
-        document.getElementById("god-perm-isgod").checked = Boolean(docData.isGod);
-        renderizarMatrizModulos(docData);
+        aplicarDatosAlFormulario(docData);
         setEstado(res.exists ? "Permisos cargados desde Firestore." : "Usuario nuevo: configure y guarde.");
       } catch (e) {
         setEstado("Error al cargar: " + (e.message || e), true);
@@ -825,6 +914,7 @@
         setEstado("Guardando en permisos_usuarios/" + email + "...");
         await window.TREZE_PORTAL_FIRESTORE_API.guardarPermisoUsuario(email, payload);
         setEstado("Guardado correctamente en permisos_usuarios/" + email + ".");
+        await listarTodosLosUsuarios();
       } catch (e) {
         setEstado("Error al guardar: " + (e.message || e), true);
       }
@@ -843,6 +933,7 @@
 
       const btnAbrir = document.getElementById("btn-abrir-modal-permisos-god");
       const btnCerrar = document.getElementById("btn-cerrar-modal-permisos-god");
+      const btnListar = document.getElementById("btn-listar-usuarios-permisos");
       const btnCargar = document.getElementById("btn-cargar-usuario-permisos");
       const btnGuardar = document.getElementById("btn-guardar-usuario-permisos");
       const modal = document.getElementById("modal-permisos-god");
@@ -851,6 +942,7 @@
         btnAbrir.addEventListener("click", () => {
           modal.style.display = "flex";
           setEstado("");
+          listarTodosLosUsuarios();
         });
       }
       if (btnCerrar && modal) {
@@ -858,6 +950,7 @@
           modal.style.display = "none";
         });
       }
+      if (btnListar) btnListar.addEventListener("click", listarTodosLosUsuarios);
       if (btnCargar) btnCargar.addEventListener("click", cargarDocumentoUsuario);
       if (btnGuardar) btnGuardar.addEventListener("click", guardarDocumentoUsuario);
 
