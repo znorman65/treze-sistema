@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diligencias Acordadas y Abonos — Escritorio Jurídico Zerpa Ponte</title>
+  <link rel="icon" type="image/png" href="../logo-treze.png" />
+  <style>
+    :root {
+      --bg-app: #0f172a;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --gold: #b8860b;
+      --gold-soft: #fef9e7;
+      --border: #e2e8f0;
+      --danger: #991b1b;
+      --danger-bg: #fef2f2;
+      --success: #166534;
+      --success-bg: #f0fdf4;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.45;
+      padding: 16px;
+    }
+    #treze-auth-guard {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: #050506;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+    }
+    .guard-card {
+      max-width: 360px;
+      width: 100%;
+      background: #0f172a;
+      border: 2px solid #d4af37;
+      border-radius: 14px;
+      padding: 20px;
+      color: #f3d266;
+      font-weight: bold;
+      font-size: 13px;
+    }
+    .container {
+      max-width: 1520px;
+      margin: 0 auto;
+      background: var(--bg-card);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    header {
+      background: linear-gradient(135deg, #0b1120 0%, #1e293b 100%);
+      color: #ffffff;
+      padding: 18px 26px;
+      border-bottom: 3px solid var(--gold);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand-box img {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      border: 1.5px solid #d4af37;
+      object-fit: contain;
+      background: #050506;
+    }
+    header h1 {
+      font-size: 18px;
+      letter-spacing: 0.4px;
+    }
+    header p {
+      font-size: 12px;
+      color: #f3e5ab;
+      margin-top: 3px;
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-portal {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: #d4af37;
+      color: #0b1120;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      padding: 16px 26px;
+      background: var(--gold-soft);
+      border-bottom: 1px solid var(--border);
+    }
+    .kpi-card {
+      background: #ffffff;
+      border: 1px solid #e6d59a;
+      border-left: 4px solid var(--gold);
+      border-radius: 8px;
+      padding: 10px 14px;
+    }
+    .kpi-label {
+      font-size: 11px;
+      font-weight: bold;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+    .kpi-val {
+      font-size: 19px;
+      font-weight: bold;
+      color: var(--text-main);
+      margin-top: 3px;
+    }
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(360px, 440px) minmax(0, 1fr);
+      gap: 20px;
+      padding: 20px 26px;
+    }
+    @media (max-width: 1024px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .panel-title {
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--gold);
+      color: var(--text-main);
+    }
+    .form-row { margin-bottom: 10px; }
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: bold;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 12px;
+      background: #ffffff;
+      color: var(--text-main);
+    }
+    textarea { min-height: 70px; resize: vertical; }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    button {
+      border: none;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-gold { background: var(--gold); color: #ffffff; }
+    .btn-dark { background: #0f172a; color: #ffffff; }
+    .btn-light { background: #e2e8f0; color: #0f172a; }
+    .btn-danger { background: var(--danger); color: #ffffff; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .toolbar input, .toolbar select { max-width: 240px; }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    th {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 8px;
+      text-align: left;
+      border-bottom: 2px solid var(--gold);
+      white-space: nowrap;
+    }
+    td {
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr:hover td { background: #fef9e7; cursor: pointer; }
+    .recibo-box {
+      margin-top: 14px;
+      background: #0b1120;
+      color: #f8fafc;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 12px;
+      white-space: pre-wrap;
+    }
+    .status-banner {
+      margin: 12px 26px 0;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: bold;
+      display: none;
+    }
+    .status-ok { background: var(--success-bg); color: var(--success); border: 1px solid #86efac; display: block; }
+    .status-err { background: var(--danger-bg); color: var(--danger); border: 1px solid #fca5a5; display: block; }
+  </style>
+</head>
+<body>
+  <div id="treze-auth-guard">
+    <div class="guard-card">Verificando sesión activa en el Portal TREZE...</div>
+  </div>
+
+  <div class="container">
+    <header>
+      <div class="brand-box">
+        <img src="../logo-treze.png" alt="Logo TREZE" />
+        <div>
+          <h1>DILIGENCIAS ACORDADAS Y ABONOS</h1>
+          <p>Escritorio Jurídico Zerpa Ponte • Abg. Dr. Norman José Zerpa Ponte • INPREABOGADO 305.057</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a href="../" class="btn-portal">← Portal TREZE</a>
+        <button type="button" class="btn-light" onclick="cerrarSesionPortal()">Salir</button>
+      </div>
+    </header>
+
+    <div class="kpis" id="kpiDiligencias"></div>
+    <div id="bannerDiligencias" class="status-banner"></div>
+
+    <div class="main-grid">
+      <section class="panel">
+        <div class="panel-title">Registro de Diligencia / Abono</div>
+
+        <div class="form-row">
+          <label for="dRepresentado">Representado / Cliente *</label>
+          <input type="text" id="dRepresentado" placeholder="Nombre del representado" />
+        </div>
+
+        <div class="form-row-2">
+          <div>
+            <label for="dExpediente">N.º Expediente / Ref.</label>
+            <input type="text" id="dExpediente" placeholder="EJZP-2026-..." />
+          </div>
+          <div>
+            <label for="dFecha">Fecha</label>
+            <input type="date" id="dFecha" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label for="dConcepto">Diligencia o Concepto Acordado *</label>
+          <input type="text" id="dConcepto" placeholder="Ej. Consignación de escrito, revisión de expediente..." />
+        </div>
+
+        <div class="form-row-2">
+          <div>
+            <label for="dMontoUsd">Monto Acordado / Cargo (USD)</label>
+            <input type="number" id="dMontoUsd" step="0.01" min="0" value="0" />
+          </div>
+          <div>
+            <label for="dAbonoUsd">Abono Recibido (USD)</label>
+            <input type="number" id="dAbonoUsd" step="0.01" min="0" value="0" />
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div>
+            <label for="dTasa">Tasa BCV Referencial (Bs./USD)</label>
+            <input type="number" id="dTasa" step="0.01" min="0" value="48.50" />
+          </div>
+          <div>
+            <label for="dEstado">Estado</label>
+            <select id="dEstado">
+              <option value="Acordada / Pendiente">Acordada / Pendiente</option>
+              <option value="Abono Parcial">Abono Parcial</option>
+              <option value="Cumplida / Cancelada">Cumplida / Cancelada</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label for="dNotas">Observaciones / Comprobante</label>
+          <textarea id="dNotas" placeholder="Referencia bancaria, tribunal, constancia..."></textarea>
+        </div>
+
+        <div class="btn-group">
+          <button type="button" class="btn-gold" onclick="guardarRegistro()">Guardar Registro</button>
+          <button type="button" class="btn-light" onclick="limpiarRegistro()">Limpiar</button>
+          <button type="button" class="btn-danger" onclick="eliminarRegistro()">Eliminar</button>
+        </div>
+        <div class="btn-group">
+          <button type="button" class="btn-dark" onclick="exportarCSV()">Exportar CSV</button>
+          <button type="button" class="btn-light" onclick="exportarJSON()">Exportar JSON</button>
+        </div>
+
+        <div id="reciboPreview" class="recibo-box">Seleccione o cree un registro para generar el recibo resumen.</div>
+        <div class="btn-group">
+          <button type="button" class="btn-gold" onclick="copiarRecibo()">Copiar Recibo WhatsApp</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title">Historial de Diligencias y Abonos (<span id="dCount">0</span>)</div>
+
+        <div class="toolbar">
+          <input type="text" id="dBuscar" placeholder="Buscar representado, concepto, expediente..." oninput="renderTabla()" />
+          <select id="dFiltroEstado" onchange="renderTabla()">
+            <option value="">Todos los Estados</option>
+            <option value="Acordada / Pendiente">Acordada / Pendiente</option>
+            <option value="Abono Parcial">Abono Parcial</option>
+            <option value="Cumplida / Cancelada">Cumplida / Cancelada</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Representado</th>
+                <th>Diligencia / Concepto</th>
+                <th>Acordado</th>
+                <th>Abonado</th>
+                <th>Saldo USD</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyDiligencias"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyABkHu_KEBx4Muz5sJKStWrlswmVMj4my0",
+      authDomain: "treze-sistema.firebaseapp.com",
+      projectId: "treze-sistema",
+      storageBucket: "treze-sistema.firebasestorage.app",
+      messagingSenderId: "18941685867",
+      appId: "1:18941685867:web:bd116c7ff53c6dfd03412e"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    onAuthStateChanged(auth, (user) => {
+      if (!user) {
+        window.location.replace("../");
+        return;
+      }
+      document.getElementById("treze-auth-guard").style.display = "none";
+    });
+
+    window.cerrarSesionPortal = async function cerrarSesionPortal() {
+      await signOut(auth);
+      window.location.replace("../");
+    };
+  </script>
+
+  <script>
+    const STORAGE_KEY = "TREZE_DILIGENCIAS_ABONOS_V1";
+    let registros = [];
+    let editIndex = -1;
+
+    function hoyISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function fmtUsd(v) {
+      return "$ " + Number(v || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function fmtBs(v) {
+      return "Bs. " + Number(v || 0).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function mostrarBanner(msg, esErr = false) {
+      const el = document.getElementById("bannerDiligencias");
+      el.textContent = msg;
+      el.className = "status-banner " + (esErr ? "status-err" : "status-ok");
+    }
+
+    function cargar() {
+      try {
+        registros = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        if (!Array.isArray(registros)) registros = [];
+      } catch {
+        registros = [];
+      }
+    }
+
+    function guardarStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(registros));
+    }
+
+    function construirRecibo(item) {
+      const saldo = Math.max(0, (Number(item.montoUsd) || 0) - (Number(item.abonoUsd) || 0));
+      const tasa = Number(item.tasa) || 0;
+      return [
+        "*ESCRITORIO JURÍDICO ZERPA PONTE*",
+        "Control de Diligencias y Abonos",
+        "----------------------------------------",
+        `Fecha: ${item.fecha || hoyISO()}`,
+        `Representado: ${item.representado || "-"}`,
+        item.expediente ? `Expediente/Ref: ${item.expediente}` : "",
+        `Concepto: ${item.concepto || "-"}`,
+        `Acordado: ${fmtUsd(item.montoUsd)}`,
+        `Abonado: ${fmtUsd(item.abonoUsd)}`,
+        `*Saldo Pendiente: ${fmtUsd(saldo)}* (${fmtBs(saldo * tasa)})`,
+        `Estado: ${item.estado || "-"}`,
+        item.notas ? `Notas: ${item.notas}` : ""
+      ].filter(Boolean).join("\n");
+    }
+
+    function actualizarReciboDesdeFormulario() {
+      const item = {
+        representado: document.getElementById("dRepresentado").value.trim(),
+        expediente: document.getElementById("dExpediente").value.trim(),
+        fecha: document.getElementById("dFecha").value || hoyISO(),
+        concepto: document.getElementById("dConcepto").value.trim(),
+        montoUsd: parseFloat(document.getElementById("dMontoUsd").value) || 0,
+        abonoUsd: parseFloat(document.getElementById("dAbonoUsd").value) || 0,
+        tasa: parseFloat(document.getElementById("dTasa").value) || 0,
+        estado: document.getElementById("dEstado").value,
+        notas: document.getElementById("dNotas").value.trim()
+      };
+      document.getElementById("reciboPreview").textContent = construirRecibo(item);
+      return item;
+    }
+
+    function guardarRegistro() {
+      const item = actualizarReciboDesdeFormulario();
+      if (!item.representado || !item.concepto) {
+        mostrarBanner("Complete al menos el Representado y el Concepto.", true);
+        return;
+      }
+      if (editIndex >= 0 && registros[editIndex]) {
+        registros[editIndex] = item;
+        mostrarBanner("Registro actualizado correctamente.");
+      } else {
+        registros.unshift(item);
+        mostrarBanner("Nuevo registro guardado.");
+      }
+      editIndex = -1;
+      guardarStorage();
+      renderTodo();
+    }
+
+    function seleccionarFila(idx) {
+      const item = registros[idx];
+      if (!item) return;
+      editIndex = idx;
+      document.getElementById("dRepresentado").value = item.representado || "";
+      document.getElementById("dExpediente").value = item.expediente || "";
+      document.getElementById("dFecha").value = item.fecha || hoyISO();
+      document.getElementById("dConcepto").value = item.concepto || "";
+      document.getElementById("dMontoUsd").value = item.montoUsd || 0;
+      document.getElementById("dAbonoUsd").value = item.abonoUsd || 0;
+      document.getElementById("dTasa").value = item.tasa || 48.5;
+      document.getElementById("dEstado").value = item.estado || "Acordada / Pendiente";
+      document.getElementById("dNotas").value = item.notas || "";
+      actualizarReciboDesdeFormulario();
+    }
+
+    function limpiarRegistro() {
+      editIndex = -1;
+      document.getElementById("dRepresentado").value = "";
+      document.getElementById("dExpediente").value = "";
+      document.getElementById("dFecha").value = hoyISO();
+      document.getElementById("dConcepto").value = "";
+      document.getElementById("dMontoUsd").value = "0";
+      document.getElementById("dAbonoUsd").value = "0";
+      document.getElementById("dEstado").value = "Acordada / Pendiente";
+      document.getElementById("dNotas").value = "";
+      actualizarReciboDesdeFormulario();
+    }
+
+    function eliminarRegistro() {
+      if (editIndex < 0 || !registros[editIndex]) {
+        mostrarBanner("Seleccione una fila de la tabla para eliminar.", true);
+        return;
+      }
+      if (!confirm("¿Desea eliminar el registro seleccionado?")) return;
+      registros.splice(editIndex, 1);
+      editIndex = -1;
+      guardarStorage();
+      limpiarRegistro();
+      renderTodo();
+      mostrarBanner("Registro eliminado.");
+    }
+
+    function renderKPIs() {
+      const totAcordado = registros.reduce((acc, r) => acc + (Number(r.montoUsd) || 0), 0);
+      const totAbonado = registros.reduce((acc, r) => acc + (Number(r.abonoUsd) || 0), 0);
+      const totSaldo = registros.reduce((acc, r) => acc + Math.max(0, (Number(r.montoUsd) || 0) - (Number(r.abonoUsd) || 0)), 0);
+
+      document.getElementById("kpiDiligencias").innerHTML = [
+        { label: "Registros", val: registros.length },
+        { label: "Total Acordado (USD)", val: fmtUsd(totAcordado) },
+        { label: "Total Abonado (USD)", val: fmtUsd(totAbonado) },
+        { label: "Saldo Pendiente (USD)", val: fmtUsd(totSaldo) }
+      ].map(k => `<div class="kpi-card"><div class="kpi-label">${k.label}</div><div class="kpi-val">${k.val}</div></div>`).join("");
+    }
+
+    function renderTabla() {
+      const q = (document.getElementById("dBuscar").value || "").trim().toLowerCase();
+      const est = document.getElementById("dFiltroEstado").value;
+      const filtrados = registros.map((r, idx) => ({ r, idx })).filter(({ r }) => {
+        const matchEst = !est || r.estado === est;
+        const blob = `${r.representado} ${r.concepto} ${r.expediente} ${r.estado}`.toLowerCase();
+        return matchEst && (!q || blob.includes(q));
+      });
+
+      document.getElementById("dCount").textContent = filtrados.length;
+      const tbody = document.getElementById("tbodyDiligencias");
+      if (!filtrados.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:18px;color:#64748b;">No hay registros que coincidan.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtrados.map(({ r, idx }) => {
+        const saldo = Math.max(0, (Number(r.montoUsd) || 0) - (Number(r.abonoUsd) || 0));
+        return `
+          <tr onclick="seleccionarFila(${idx})">
+            <td style="white-space:nowrap;">${r.fecha || ""}</td>
+            <td><strong>${r.representado || ""}</strong><br><span style="color:#64748b;font-size:11px;">${r.expediente || ""}</span></td>
+            <td>${r.concepto || ""}</td>
+            <td>${fmtUsd(r.montoUsd)}</td>
+            <td>${fmtUsd(r.abonoUsd)}</td>
+            <td><strong>${fmtUsd(saldo)}</strong></td>
+            <td>${r.estado || ""}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderTodo() {
+      renderKPIs();
+      renderTabla();
+    }
+
+    function copiarRecibo() {
+      const txt = document.getElementById("reciboPreview").textContent;
+      navigator.clipboard?.writeText(txt).then(() => {
+        mostrarBanner("Recibo copiado al portapapeles.");
+      }).catch(() => {
+        mostrarBanner("Copie el texto directamente del recuadro.", true);
+      });
+    }
+
+    function exportarJSON() {
+      const blob = new Blob([JSON.stringify(registros, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Diligencias_Abonos_TREZE_${hoyISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportarCSV() {
+      const headers = ["Fecha", "Representado", "Expediente", "Concepto", "Monto_USD", "Abono_USD", "Tasa_BCV", "Estado", "Notas"];
+      const rows = registros.map(r => [
+        r.fecha || "", r.representado || "", r.expediente || "", r.concepto || "",
+        r.montoUsd || 0, r.abonoUsd || 0, r.tasa || 0, r.estado || "", (r.notas || "").replace(/"/g, '""')
+      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
+      const csv = [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Diligencias_Abonos_TREZE_${hoyISO()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    ["dRepresentado", "dExpediente", "dFecha", "dConcepto", "dMontoUsd", "dAbonoUsd", "dTasa", "dEstado", "dNotas"].forEach(id => {
+      document.getElementById(id).addEventListener("input", actualizarReciboDesdeFormulario);
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("dFecha").value = hoyISO();
+      cargar();
+      renderTodo();
+      actualizarReciboDesdeFormulario();
+    });
+  </script>
+</body>
+</html>
