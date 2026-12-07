@@ -663,12 +663,14 @@
       </div>
 
       <div id="tmModuleContent" class="tm-stack">
-        <!-- Barra superior de acciones del módulo: Regresar / Salir -->
+        <!-- Barra superior de acciones del módulo: Regresar / Sincronizar / Salir -->
         <div class="tm-topbar-actions">
           <div class="tm-topbar-group">
             <button type="button" id="tmBtnRegresar" class="tm-btn tm-btn-dark">← Regresar</button>
+            <button type="button" id="tmBtnSyncNube" class="tm-btn tm-btn-dark">↻ Sincronizar</button>
           </div>
           <div class="tm-topbar-group">
+            <span id="tmBadgeRol" style="font-size:11.5px;font-weight:800;color:var(--tm-gold-300);padding:0 6px;"></span>
             <button type="button" id="tmBtnSalir" class="tm-btn tm-btn-dark">Salir</button>
           </div>
         </div>
@@ -715,7 +717,7 @@
             <div class="tm-kpi tm-kpi-dark">
               <span class="tm-kpi-title">Total a Cobrar (Bs. BCV)</span>
               <div id="tmKpiTotalVES" class="tm-kpi-num">Bs. 0,00</div>
-              <span class="tm-kpi-sub">Actualizado al corte</span>
+              <span id="tmKpiTotalSub" class="tm-kpi-sub">Actualizado al corte</span>
             </div>
           </div>
 
@@ -1625,6 +1627,15 @@
             }
           });
 
+          $('tmBtnSyncNube').addEventListener('click', async () => {
+            if (typeof window.TREZE_CLOUD_HOOKS.onSyncNow === 'function') {
+              await window.TREZE_CLOUD_HOOKS.onSyncNow();
+              toast('Sincronizado con la nube');
+            } else {
+              toast('Modo local activo');
+            }
+          });
+
           $('tmBtnSalir').addEventListener('click', async () => {
             if (typeof window.TREZE_CLOUD_HOOKS.onLogout === 'function') {
               await window.TREZE_CLOUD_HOOKS.onLogout();
@@ -1635,16 +1646,22 @@
             b.addEventListener('click', () => cambiarSubvista(b.dataset.tmView));
           });
 
-          $('tmInputTasaBCV').addEventListener('input', (e) => {
+          $('tmInputTasaBCV').addEventListener('input', async (e) => {
             const v = parseFloat(e.target.value);
             state.tasaBCV = v > 0 ? v : 1;
             guardarLocal();
             renderPreview();
             renderKPIs();
             renderCartera();
+            if (typeof window.TREZE_CLOUD_HOOKS.onSaveConfig === 'function') {
+              await window.TREZE_CLOUD_HOOKS.onSaveConfig({
+                tasaBCV: state.tasaBCV,
+                moraFijaGlobal: state.moraFijaGlobal
+              });
+            }
           });
 
-          $('tmInputMoraGlobal').addEventListener('input', (e) => {
+          $('tmInputMoraGlobal').addEventListener('input', async (e) => {
             const v = parseFloat(e.target.value);
             state.moraFijaGlobal = (!Number.isNaN(v) && v >= 0) ? v : 0;
             if (!$('tmEditUid').value) {
@@ -1652,6 +1669,12 @@
               renderPreview();
             }
             guardarLocal();
+            if (typeof window.TREZE_CLOUD_HOOKS.onSaveConfig === 'function') {
+              await window.TREZE_CLOUD_HOOKS.onSaveConfig({
+                tasaBCV: state.tasaBCV,
+                moraFijaGlobal: state.moraFijaGlobal
+              });
+            }
           });
 
           $('tmBtnMesFinAuto').addEventListener('click', () => {
@@ -1771,12 +1794,21 @@
 
           $('tmBtnCorteHoy').addEventListener('click', async () => {
             const hoy = hoyISO();
+            const modificadas = [];
             state.cuentas.forEach((c) => {
-              if (estadoCliente(c).saldoPendiente > 0.009) c.fechaPago = hoy;
+              if (estadoCliente(c).saldoPendiente > 0.009) {
+                c.fechaPago = hoy;
+                modificadas.push(c);
+              }
             });
             guardarLocal();
             renderKPIs();
             renderCartera();
+            if (typeof window.TREZE_CLOUD_HOOKS.onSaveCliente === 'function') {
+              for (const item of modificadas) {
+                await window.TREZE_CLOUD_HOOKS.onSaveCliente(item);
+              }
+            }
             toast(`Corte actualizado al ${fmtFecha(hoy)}`);
           });
 
@@ -1795,6 +1827,7 @@
 
           $('tmFormAbono').addEventListener('submit', async (e) => {
             e.preventDefault();
+            if (!window.PERMISOS_ACTUALES.canEdit) return toast('Sin permiso para registrar abonos');
             const uid = $('tmAbonoUid').value;
             const cta = state.cuentas.find((c) => c.uid === uid);
             const monto = parseFloat($('tmAbonoMonto').value) || 0;
@@ -1819,6 +1852,7 @@
           });
 
           $('tmBtnExportCSV').addEventListener('click', () => {
+            if (!window.PERMISOS_ACTUALES.canExport) return toast('Sin permiso para exportar');
             const headers = ['UID', 'Expediente', 'Deudor', 'Mes_Cuota', 'Monto_Cuota_USD', 'Dias_Habiles', 'Mora_USD', 'Subtotal_USD', 'Subtotal_Bs'];
             const rows = [];
             state.cuentas.forEach((c) => {
@@ -1841,6 +1875,7 @@
           });
 
           $('tmBtnExportJSON').addEventListener('click', () => {
+            if (!window.PERMISOS_ACTUALES.canExport) return toast('Sin permiso para exportar');
             const blob = new Blob([JSON.stringify({
               tasaBCV: state.tasaBCV,
               moraFijaGlobal: state.moraFijaGlobal,
@@ -1861,11 +1896,12 @@
             window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
           });
 
-          $('tmImportJSON').addEventListener('change', (e) => {
+          $('tmImportJSON').addEventListener('change', async (e) => {
+            if (!window.PERMISOS_ACTUALES.canEdit) return toast('Sin permiso para restaurar');
             const file = e.target.files[0];
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = (ev) => {
+            reader.onload = async (ev) => {
               try {
                 const parsed = JSON.parse(ev.target.result);
                 const arr = Array.isArray(parsed) ? parsed : parsed.cuentas;
@@ -1874,6 +1910,11 @@
                 guardarLocal();
                 renderKPIs();
                 renderCartera();
+                if (typeof window.TREZE_CLOUD_HOOKS.onSaveCliente === 'function') {
+                  for (const item of state.cuentas) {
+                    await window.TREZE_CLOUD_HOOKS.onSaveCliente(item);
+                  }
+                }
                 toast('Respaldo fusionado por UID');
               } catch (_) {
                 toast('Error al leer JSON');
@@ -1882,11 +1923,17 @@
             reader.readAsText(file);
           });
 
-          $('tmBtnEjemplo').addEventListener('click', () => {
+          $('tmBtnEjemplo').addEventListener('click', async () => {
+            if (!window.PERMISOS_ACTUALES.canEdit) return toast('Sin permiso para modificar');
             state.cuentas = deduplicarPorUID([...state.cuentas, ...CUENTAS_INICIALES]);
             guardarLocal();
             renderKPIs();
             renderCartera();
+            if (typeof window.TREZE_CLOUD_HOOKS.onSaveCliente === 'function') {
+              for (const item of CUENTAS_INICIALES) {
+                await window.TREZE_CLOUD_HOOKS.onSaveCliente(item);
+              }
+            }
             toast('Caso ejemplo restaurado');
           });
         }
@@ -1918,14 +1965,41 @@
         };
 
         window.aplicarPermisosUsuarioUI = function (p) {
+          const perm = p || {};
+          const mail = String(perm.email || '').trim().toLowerCase();
+          const isGod = Boolean(perm.isGod) || mail === 'norman.zerpa@gmail.com';
+          const activo = perm.activo !== false;
+          const modCfg = (perm.permisosPorModulo && perm.permisosPorModulo.moras) || null;
+
+          const canEdit = isGod || (activo && (
+            modCfg ? Boolean(modCfg.canCreate || modCfg.canUpdate) : Boolean(perm.canEdit)
+          ));
+          const canDelete = isGod || (activo && (
+            modCfg ? Boolean(modCfg.canDelete) : Boolean(perm.canDelete)
+          ));
+          const canExport = isGod || (activo && (
+            modCfg ? Boolean(modCfg.canExport || modCfg.canRead) : (perm.canExport !== undefined ? Boolean(perm.canExport) : true)
+          ));
+
           window.PERMISOS_ACTUALES = {
-            isGod: Boolean(p && p.isGod),
-            canEdit: Boolean(p && p.canEdit),
-            canDelete: Boolean(p && p.canDelete),
-            canExport: Boolean(p && p.canExport)
+            email: mail,
+            isGod,
+            activo,
+            canEdit,
+            canDelete,
+            canExport
           };
-          $('tmSecFormulario').classList.toggle('tm-hidden', !window.PERMISOS_ACTUALES.canEdit);
+
+          $('tmSecFormulario').classList.toggle('tm-hidden', !canEdit);
+          const badge = $('tmBadgeRol');
+          if (badge) {
+            badge.textContent = mail ? `${mail}${isGod ? ' • NIVEL DIOS' : ''}` : '';
+          }
           renderCartera();
+
+          if (typeof window.actualizarVisibilidadBotonGodPermisos === 'function') {
+            window.actualizarVisibilidadBotonGodPermisos(window.PERMISOS_ACTUALES);
+          }
         };
 
         window.TrezeModuloMoras = {
@@ -1994,6 +2068,18 @@
       let unsubConfig = null;
       let unsubClientes = null;
 
+      window.TREZE_MORAS_FIRESTORE_API = {
+        async cargarPermisoUsuario(email) {
+          const mail = String(email || "").trim().toLowerCase();
+          const snap = await getDoc(doc(db, "permisos_usuarios", mail));
+          return { exists: snap.exists(), data: snap.exists() ? snap.data() : null };
+        },
+        async guardarPermisoUsuario(email, payload) {
+          const mail = String(email || "").trim().toLowerCase();
+          await setDoc(doc(db, "permisos_usuarios", mail), payload, { merge: true });
+        }
+      };
+
       function clienteDocRef(uid) {
         return doc(db, "sistema_treze", "cartera_clientes_v1", "clientes", uid);
       }
@@ -2008,7 +2094,17 @@
         }
       }
 
+      function leerSesionHostRespaldo() {
+        if (window.TREZE_HOST_SESSION) return window.TREZE_HOST_SESSION;
+        try {
+          const raw = sessionStorage.getItem("TREZE_HOST_SESSION");
+          if (raw) return JSON.parse(raw);
+        } catch (_) {}
+        return null;
+      }
+
       window.TREZE_CLOUD_HOOKS.onLogout = async function () {
+        try { sessionStorage.removeItem("TREZE_HOST_SESSION"); } catch (_) {}
         await signOut(auth);
         location.reload();
       };
@@ -2133,13 +2229,13 @@
           moduleContent?.classList.remove("tm-hidden");
 
           const email = (user.email || "").toLowerCase();
-          let permisos = { isGod: false, canEdit: false, canDelete: false, canExport: false };
+          let permisos = { email, isGod: false, activo: true, canEdit: false, canDelete: false, canExport: false };
           if (email === CORREO_NIVEL_DIOS) {
-            permisos = { isGod: true, canEdit: true, canDelete: true, canExport: true };
+            permisos = { email, isGod: true, activo: true, canEdit: true, canDelete: true, canExport: true };
           } else {
             try {
               const snap = await getDoc(doc(db, "permisos_usuarios", email));
-              if (snap.exists()) permisos = snap.data();
+              if (snap.exists()) permisos = { email, ...snap.data() };
             } catch (_) {}
           }
 
@@ -2148,10 +2244,13 @@
           }
           await iniciarEscucha();
         } else {
-          const tieneSesionExterna = Boolean(window.TREZE_HOST_SESSION);
-          if (tieneSesionExterna) {
+          const sesionHost = leerSesionHostRespaldo();
+          if (sesionHost && sesionHost.email) {
             authCard?.classList.add("tm-hidden");
             moduleContent?.classList.remove("tm-hidden");
+            if (typeof window.aplicarPermisosUsuarioUI === "function") {
+              window.aplicarPermisosUsuarioUI(sesionHost);
+            }
           } else {
             moduleContent?.classList.add("tm-hidden");
             authCard?.classList.remove("tm-hidden");
@@ -2160,222 +2259,211 @@
       });
     </script>
   </div>
-<!-- Botón y Modal de Gestión de Permisos (Nivel Dios) -->
-<div id="treze-god-permisos-wrap" style="display:none; margin: 10px 0;">
-  <button
-    type="button"
-    id="btn-abrir-modal-permisos-god"
-    style="background:#b8860b; color:#fff; border:none; padding:8px 14px; border-radius:8px; font-weight:600; cursor:pointer;">
-    Gestión de Permisos (Nivel Dios)
-  </button>
-</div>
 
-<div
-  id="modal-permisos-god"
-  style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:9999; align-items:center; justify-content:center; padding:16px;">
-  <div style="background:#fff; color:#111; width:100%; max-width:560px; border-radius:12px; padding:20px; box-shadow:0 12px 32px rgba(0,0,0,0.3); max-height:90vh; overflow-y:auto;">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <h3 style="margin:0; font-size:18px;">Gestión de Permisos (Nivel Dios)</h3>
-      <button type="button" id="btn-cerrar-modal-permisos-god" style="border:none; background:#eee; padding:4px 10px; border-radius:6px; cursor:pointer;">✕</button>
-    </div>
+  <!-- Botón y Modal de Gestión de Permisos (Nivel Dios) -->
+  <div id="treze-god-permisos-wrap" style="display:none; margin: 10px 0;">
+    <button
+      type="button"
+      id="btn-abrir-modal-permisos-god"
+      style="background:#b8860b; color:#fff; border:none; padding:8px 14px; border-radius:8px; font-weight:600; cursor:pointer;">
+      Gestión de Permisos (Nivel Dios)
+    </button>
+  </div>
 
-    <div style="display:grid; gap:10px; margin-bottom:14px;">
-      <label style="font-size:13px; font-weight:600;">
-        Correo del usuario (ID del documento en <code>permisos_usuarios/{email}</code>)
-        <input type="email" id="god-perm-email" placeholder="usuario@correo.com" style="width:100%; padding:8px; margin-top:4px; border:1px solid #ccc; border-radius:6px;" />
-      </label>
+  <div
+    id="modal-permisos-god"
+    style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:9999; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:#fff; color:#111; width:100%; max-width:560px; border-radius:12px; padding:20px; box-shadow:0 12px 32px rgba(0,0,0,0.3); max-height:90vh; overflow-y:auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="margin:0; font-size:18px;">Gestión de Permisos (Nivel Dios)</h3>
+        <button type="button" id="btn-cerrar-modal-permisos-god" style="border:none; background:#eee; padding:4px 10px; border-radius:6px; cursor:pointer;">✕</button>
+      </div>
 
-      <div style="display:flex; gap:18px; flex-wrap:wrap; font-size:13px;">
-        <label><input type="checkbox" id="god-perm-activo" checked /> Usuario activo</label>
-        <label><input type="checkbox" id="god-perm-isgod" /> Nivel Dios (acceso total)</label>
+      <div style="display:grid; gap:10px; margin-bottom:14px;">
+        <label style="font-size:13px; font-weight:600;">
+          Correo del usuario (ID del documento en <code>permisos_usuarios/{email}</code>)
+          <input type="email" id="god-perm-email" placeholder="usuario@correo.com" style="width:100%; padding:8px; margin-top:4px; border:1px solid #ccc; border-radius:6px;" />
+        </label>
+
+        <div style="display:flex; gap:18px; flex-wrap:wrap; font-size:13px;">
+          <label><input type="checkbox" id="god-perm-activo" checked /> Usuario activo</label>
+          <label><input type="checkbox" id="god-perm-isgod" /> Nivel Dios (acceso total)</label>
+        </div>
+      </div>
+
+      <div style="font-size:13px; font-weight:600; margin-bottom:6px;">Módulos permitidos y acciones</div>
+      <div id="god-perm-modulos-grid" style="display:grid; gap:8px; margin-bottom:14px; font-size:12px;"></div>
+
+      <div id="god-perm-estado" style="font-size:12px; margin-bottom:10px; min-height:18px;"></div>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" id="btn-cargar-usuario-permisos" style="padding:8px 12px; border:1px solid #ccc; background:#f7f7f7; border-radius:6px; cursor:pointer;">Cargar usuario</button>
+        <button type="button" id="btn-guardar-usuario-permisos" style="padding:8px 14px; border:none; background:#0f172a; color:#fff; border-radius:6px; font-weight:600; cursor:pointer;">Guardar en Firestore</button>
       </div>
     </div>
-
-    <div style="font-size:13px; font-weight:600; margin-bottom:6px;">Módulos permitidos y acciones</div>
-    <div id="god-perm-modulos-grid" style="display:grid; gap:8px; margin-bottom:14px; font-size:12px;">
-      <!-- Se llena con JS -->
-    </div>
-
-    <div id="god-perm-estado" style="font-size:12px; margin-bottom:10px; min-height:18px;"></div>
-
-    <div style="display:flex; justify-content:flex-end; gap:8px;">
-      <button type="button" id="btn-cargar-usuario-permisos" style="padding:8px 12px; border:1px solid #ccc; background:#f7f7f7; border-radius:6px; cursor:pointer;">Cargar usuario</button>
-      <button type="button" id="btn-guardar-usuario-permisos" style="padding:8px 14px; border:none; background:#0f172a; color:#fff; border-radius:6px; font-weight:600; cursor:pointer;">Guardar en Firestore</button>
-    </div>
   </div>
-</div>
 
-<script>
-(function () {
-  const MODULOS_SISTEMA = ['moras', 'expedientes', 'honorarios', 'diligencias'];
-  const ACCIONES_MODULO = ['canRead', 'canCreate', 'canUpdate', 'canDelete', 'canExport'];
-  const ETIQUETAS_ACCION = {
-    canRead: 'Leer',
-    canCreate: 'Crear',
-    canUpdate: 'Editar',
-    canDelete: 'Borrar',
-    canExport: 'Exportar'
-  };
-
-  function renderizarMatrizModulos(data) {
-    const cont = document.getElementById('god-perm-modulos-grid');
-    if (!cont) return;
-    const modulosPermitidos = (data && data.modulosPermitidos) || {};
-    const permisosPorModulo = (data && data.permisosPorModulo) || {};
-
-    cont.innerHTML = MODULOS_SISTEMA.map((mod) => {
-      const modActivo = Boolean(modulosPermitidos[mod]);
-      const cfg = permisosPorModulo[mod] || {};
-      const checksAcciones = ACCIONES_MODULO.map((acc) => {
-        const checked = cfg[acc] !== undefined ? Boolean(cfg[acc]) : modActivo;
-        return `
-          <label style="display:inline-flex; align-items:center; gap:4px; margin-right:8px;">
-            <input type="checkbox" class="god-acc-check" data-mod="${mod}" data-acc="${acc}" ${checked ? 'checked' : ''} />
-            ${ETIQUETAS_ACCION[acc]}
-          </label>
-        `;
-      }).join('');
-
-      return `
-        <div style="border:1px solid #e2e8f0; border-radius:8px; padding:8px 10px; background:#f8fafc;">
-          <label style="font-weight:700; display:block; margin-bottom:4px; text-transform:capitalize;">
-            <input type="checkbox" class="god-mod-check" data-mod="${mod}" ${modActivo ? 'checked' : ''} />
-            Módulo: ${mod}
-          </label>
-          <div style="padding-left:16px;">${checksAcciones}</div>
-        </div>
-      `;
-    }).join('');
-  }
-
-  function obtenerDbFirestore() {
-    if (window.db && typeof window.db.collection === 'function') return window.db;
-    if (window.firebase && typeof window.firebase.firestore === 'function') return window.firebase.firestore();
-    return null;
-  }
-
-  function setEstado(msg, esError) {
-    const el = document.getElementById('god-perm-estado');
-    if (!el) return;
-    el.textContent = msg || '';
-    el.style.color = esError ? '#b91c1c' : '#15803d';
-  }
-
-  async function cargarDocumentoUsuario() {
-    const emailInput = document.getElementById('god-perm-email');
-    const email = String((emailInput && emailInput.value) || '').trim().toLowerCase();
-    if (!email || !email.includes('@')) {
-      setEstado('Ingrese un correo válido.', true);
-      return;
-    }
-    const db = obtenerDbFirestore();
-    if (!db) {
-      setEstado('Firestore no está inicializado en esta vista.', true);
-      return;
-    }
-
-    try {
-      setEstado('Cargando documento...');
-      const snap = await db.collection('permisos_usuarios').doc(email).get();
-      const docData = snap.exists ? snap.data() : { activo: true, isGod: false, modulosPermitidos: {}, permisosPorModulo: {} };
-
-      document.getElementById('god-perm-activo').checked = docData.activo !== false;
-      document.getElementById('god-perm-isgod').checked = Boolean(docData.isGod);
-      renderizarMatrizModulos(docData);
-      setEstado(snap.exists ? 'Permisos cargados desde Firestore.' : 'Usuario nuevo: configure y guarde.');
-    } catch (e) {
-      setEstado('Error al cargar: ' + (e.message || e), true);
-    }
-  }
-
-  async function guardarDocumentoUsuario() {
-    const emailInput = document.getElementById('god-perm-email');
-    const email = String((emailInput && emailInput.value) || '').trim().toLowerCase();
-    if (!email || !email.includes('@')) {
-      setEstado('Ingrese un correo válido antes de guardar.', true);
-      return;
-    }
-    const db = obtenerDbFirestore();
-    if (!db) {
-      setEstado('Firestore no está inicializado en esta vista.', true);
-      return;
-    }
-
-    const activo = Boolean(document.getElementById('god-perm-activo').checked);
-    const isGod = Boolean(document.getElementById('god-perm-isgod').checked);
-    const modulosPermitidos = {};
-    const permisosPorModulo = {};
-
-    MODULOS_SISTEMA.forEach((mod) => {
-      const modEl = document.querySelector(`.god-mod-check[data-mod="${mod}"]`);
-      const habilitado = Boolean(modEl && modEl.checked);
-      modulosPermitidos[mod] = habilitado;
-      permisosPorModulo[mod] = {};
-
-      ACCIONES_MODULO.forEach((acc) => {
-        const accEl = document.querySelector(`.god-acc-check[data-mod="${mod}"][data-acc="${acc}"]`);
-        permisosPorModulo[mod][acc] = Boolean(accEl && accEl.checked);
-      });
-    });
-
-    const payload = {
-      email,
-      activo,
-      isGod,
-      modulosPermitidos,
-      permisosPorModulo,
-      actualizadoEn: new Date().toISOString()
+  <script>
+  (function () {
+    const MODULOS_SISTEMA = ['moras', 'expedientes', 'honorarios', 'diligencias'];
+    const ACCIONES_MODULO = ['canRead', 'canCreate', 'canUpdate', 'canDelete', 'canExport'];
+    const ETIQUETAS_ACCION = {
+      canRead: 'Leer',
+      canCreate: 'Crear',
+      canUpdate: 'Editar',
+      canDelete: 'Borrar',
+      canExport: 'Exportar'
     };
 
-    try {
-      setEstado('Guardando en permisos_usuarios/' + email + '...');
-      await db.collection('permisos_usuarios').doc(email).set(payload, { merge: true });
-      setEstado('Guardado correctamente en permisos_usuarios/' + email + '.');
-    } catch (e) {
-      setEstado('Error al guardar: ' + (e.message || e), true);
+    function renderizarMatrizModulos(data) {
+      const cont = document.getElementById('god-perm-modulos-grid');
+      if (!cont) return;
+      const modulosPermitidos = (data && data.modulosPermitidos) || {};
+      const permisosPorModulo = (data && data.permisosPorModulo) || {};
+
+      cont.innerHTML = MODULOS_SISTEMA.map((mod) => {
+        const modActivo = Boolean(modulosPermitidos[mod]);
+        const cfg = permisosPorModulo[mod] || {};
+        const checksAcciones = ACCIONES_MODULO.map((acc) => {
+          const checked = cfg[acc] !== undefined ? Boolean(cfg[acc]) : modActivo;
+          return `
+            <label style="display:inline-flex; align-items:center; gap:4px; margin-right:8px;">
+              <input type="checkbox" class="god-acc-check" data-mod="${mod}" data-acc="${acc}" ${checked ? 'checked' : ''} />
+              ${ETIQUETAS_ACCION[acc]}
+            </label>
+          `;
+        }).join('');
+
+        return `
+          <div style="border:1px solid #e2e8f0; border-radius:8px; padding:8px 10px; background:#f8fafc;">
+            <label style="font-weight:700; display:block; margin-bottom:4px; text-transform:capitalize;">
+              <input type="checkbox" class="god-mod-check" data-mod="${mod}" ${modActivo ? 'checked' : ''} />
+              Módulo: ${mod}
+            </label>
+            <div style="padding-left:16px;">${checksAcciones}</div>
+          </div>
+        `;
+      }).join('');
     }
-  }
 
-  window.actualizarVisibilidadBotonGodPermisos = function (sesion) {
-    const wrap = document.getElementById('treze-god-permisos-wrap');
-    if (!wrap) return;
-    const mail = String((sesion && sesion.email) || '').trim().toLowerCase();
-    const esGod = Boolean((sesion && sesion.isGod) || mail === 'norman.zerpa@gmail.com');
-    wrap.style.display = esGod ? 'block' : 'none';
-  };
+    function setEstado(msg, esError) {
+      const el = document.getElementById('god-perm-estado');
+      if (!el) return;
+      el.textContent = msg || '';
+      el.style.color = esError ? '#b91c1c' : '#15803d';
+    }
 
-  document.addEventListener('DOMContentLoaded', () => {
-    renderizarMatrizModulos({ activo: true, isGod: false, modulosPermitidos: {}, permisosPorModulo: {} });
+    async function cargarDocumentoUsuario() {
+      const emailInput = document.getElementById('god-perm-email');
+      const email = String((emailInput && emailInput.value) || '').trim().toLowerCase();
+      if (!email || !email.includes('@')) {
+        setEstado('Ingrese un correo válido.', true);
+        return;
+      }
+      if (!window.TREZE_MORAS_FIRESTORE_API) {
+        setEstado('Firestore no está inicializado en esta vista.', true);
+        return;
+      }
 
-    const btnAbrir = document.getElementById('btn-abrir-modal-permisos-god');
-    const btnCerrar = document.getElementById('btn-cerrar-modal-permisos-god');
-    const btnCargar = document.getElementById('btn-cargar-usuario-permisos');
-    const btnGuardar = document.getElementById('btn-guardar-usuario-permisos');
-    const modal = document.getElementById('modal-permisos-god');
+      try {
+        setEstado('Cargando documento...');
+        const res = await window.TREZE_MORAS_FIRESTORE_API.cargarPermisoUsuario(email);
+        const docData = res.exists && res.data
+          ? res.data
+          : { activo: true, isGod: false, modulosPermitidos: {}, permisosPorModulo: {} };
 
-    if (btnAbrir && modal) {
-      btnAbrir.addEventListener('click', () => {
-        modal.style.display = 'flex';
-        setEstado('');
+        document.getElementById('god-perm-activo').checked = docData.activo !== false;
+        document.getElementById('god-perm-isgod').checked = Boolean(docData.isGod);
+        renderizarMatrizModulos(docData);
+        setEstado(res.exists ? 'Permisos cargados desde Firestore.' : 'Usuario nuevo: configure y guarde.');
+      } catch (e) {
+        setEstado('Error al cargar: ' + (e.message || e), true);
+      }
+    }
+
+    async function guardarDocumentoUsuario() {
+      const emailInput = document.getElementById('god-perm-email');
+      const email = String((emailInput && emailInput.value) || '').trim().toLowerCase();
+      if (!email || !email.includes('@')) {
+        setEstado('Ingrese un correo válido antes de guardar.', true);
+        return;
+      }
+      if (!window.TREZE_MORAS_FIRESTORE_API) {
+        setEstado('Firestore no está inicializado en esta vista.', true);
+        return;
+      }
+
+      const activo = Boolean(document.getElementById('god-perm-activo').checked);
+      const isGod = Boolean(document.getElementById('god-perm-isgod').checked);
+      const modulosPermitidos = {};
+      const permisosPorModulo = {};
+
+      MODULOS_SISTEMA.forEach((mod) => {
+        const modEl = document.querySelector(`.god-mod-check[data-mod="${mod}"]`);
+        const habilitado = Boolean(modEl && modEl.checked);
+        modulosPermitidos[mod] = habilitado;
+        permisosPorModulo[mod] = {};
+
+        ACCIONES_MODULO.forEach((acc) => {
+          const accEl = document.querySelector(`.god-acc-check[data-mod="${mod}"][data-acc="${acc}"]`);
+          permisosPorModulo[mod][acc] = Boolean(accEl && accEl.checked);
+        });
       });
-    }
-    if (btnCerrar && modal) {
-      btnCerrar.addEventListener('click', () => {
-        modal.style.display = 'none';
-      });
-    }
-    if (btnCargar) btnCargar.addEventListener('click', cargarDocumentoUsuario);
-    if (btnGuardar) btnGuardar.addEventListener('click', guardarDocumentoUsuario);
 
-    if (window.PERMISOS_ACTUALES) {
-      window.actualizarVisibilidadBotonGodPermisos(window.PERMISOS_ACTUALES);
+      const payload = {
+        email,
+        activo,
+        isGod,
+        modulosPermitidos,
+        permisosPorModulo,
+        actualizadoEn: new Date().toISOString()
+      };
+
+      try {
+        setEstado('Guardando en permisos_usuarios/' + email + '...');
+        await window.TREZE_MORAS_FIRESTORE_API.guardarPermisoUsuario(email, payload);
+        setEstado('Guardado correctamente en permisos_usuarios/' + email + '.');
+      } catch (e) {
+        setEstado('Error al guardar: ' + (e.message || e), true);
+      }
     }
-  });
-})();
-  // Dentro de su función donde ya tenga resueltos los permisos del usuario en el módulo:
-    if (typeof window.actualizarVisibilidadBotonGodPermisos === 'function') {
-      window.actualizarVisibilidadBotonGodPermisos(window.PERMISOS_ACTUALES);
-    }
-</script>
- </body>
+
+    window.actualizarVisibilidadBotonGodPermisos = function (sesion) {
+      const wrap = document.getElementById('treze-god-permisos-wrap');
+      if (!wrap) return;
+      const mail = String((sesion && sesion.email) || '').trim().toLowerCase();
+      const esGod = Boolean((sesion && sesion.isGod) || mail === 'norman.zerpa@gmail.com');
+      wrap.style.display = esGod ? 'block' : 'none';
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderizarMatrizModulos({ activo: true, isGod: false, modulosPermitidos: {}, permisosPorModulo: {} });
+
+      const btnAbrir = document.getElementById('btn-abrir-modal-permisos-god');
+      const btnCerrar = document.getElementById('btn-cerrar-modal-permisos-god');
+      const btnCargar = document.getElementById('btn-cargar-usuario-permisos');
+      const btnGuardar = document.getElementById('btn-guardar-usuario-permisos');
+      const modal = document.getElementById('modal-permisos-god');
+
+      if (btnAbrir && modal) {
+        btnAbrir.addEventListener('click', () => {
+          modal.style.display = 'flex';
+          setEstado('');
+        });
+      }
+      if (btnCerrar && modal) {
+        btnCerrar.addEventListener('click', () => {
+          modal.style.display = 'none';
+        });
+      }
+      if (btnCargar) btnCargar.addEventListener('click', cargarDocumentoUsuario);
+      if (btnGuardar) btnGuardar.addEventListener('click', guardarDocumentoUsuario);
+
+      if (window.PERMISOS_ACTUALES) {
+        window.actualizarVisibilidadBotonGodPermisos(window.PERMISOS_ACTUALES);
+      }
+    });
+  })();
+  </script>
+</body>
 </html>
