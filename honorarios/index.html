@@ -658,7 +658,7 @@
     calcular();
     renderGuardados();
   </script>
-</body><!-- Botón y Modal de Gestión de Permisos (Nivel Dios) -->
+<!-- Botón y Modal de Gestión de Permisos (Nivel Dios) -->
 <div id="treze-god-permisos-wrap" style="display:none; margin: 10px 0;">
   <button
     type="button"
@@ -870,5 +870,10 @@
     }
   });
 })();
-</script><body>
+  // Dentro de su función donde ya tenga resueltos los permisos del usuario en el módulo:
+    if (typeof window.actualizarVisibilidadBotonGodPermisos === 'function') {
+      window.actualizarVisibilidadBotonGodPermisos(window.PERMISOS_ACTUALES);
+    }
+</script>
+</body>
 </html>
