@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cálculo y Deuda de Moras — Escritorio Jurídico Zerpa Ponte</title>
+  <link rel="icon" type="image/png" href="../logo-treze.png" />
+  <style>
+    :root {
+      --bg-app: #0f172a;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --gold: #b8860b;
+      --gold-soft: #fef9e7;
+      --border: #e2e8f0;
+      --danger: #991b1b;
+      --danger-bg: #fef2f2;
+      --success: #166534;
+      --success-bg: #f0fdf4;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.45;
+      padding: 16px;
+    }
+    #treze-auth-guard {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: #050506;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+    }
+    .guard-card {
+      max-width: 360px;
+      width: 100%;
+      background: #0f172a;
+      border: 2px solid #d4af37;
+      border-radius: 14px;
+      padding: 20px;
+      color: #f3d266;
+      font-weight: bold;
+      font-size: 13px;
+    }
+    .container {
+      max-width: 1420px;
+      margin: 0 auto;
+      background: var(--bg-card);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    header {
+      background: linear-gradient(135deg, #0b1120 0%, #1e293b 100%);
+      color: #ffffff;
+      padding: 18px 26px;
+      border-bottom: 3px solid var(--gold);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand-box img {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      border: 1.5px solid #d4af37;
+      object-fit: contain;
+      background: #050506;
+    }
+    header h1 {
+      font-size: 18px;
+      letter-spacing: 0.4px;
+    }
+    header p {
+      font-size: 12px;
+      color: #f3e5ab;
+      margin-top: 3px;
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-portal {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: #d4af37;
+      color: #0b1120;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      padding: 16px 26px;
+      background: var(--gold-soft);
+      border-bottom: 1px solid var(--border);
+    }
+    .kpi-card {
+      background: #ffffff;
+      border: 1px solid #e6d59a;
+      border-left: 4px solid var(--gold);
+      border-radius: 8px;
+      padding: 10px 14px;
+    }
+    .kpi-label {
+      font-size: 11px;
+      font-weight: bold;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+    .kpi-val {
+      font-size: 19px;
+      font-weight: bold;
+      color: var(--text-main);
+      margin-top: 3px;
+    }
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(350px, 430px) minmax(0, 1fr);
+      gap: 20px;
+      padding: 20px 26px;
+    }
+    @media (max-width: 1024px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .panel-title {
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--gold);
+    }
+    .form-row { margin-bottom: 10px; }
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: bold;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    input, select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 12px;
+      background: #ffffff;
+      color: var(--text-main);
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    button {
+      border: none;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-gold { background: var(--gold); color: #ffffff; }
+    .btn-dark { background: #0f172a; color: #ffffff; }
+    .btn-light { background: #e2e8f0; color: #0f172a; }
+    .btn-danger { background: var(--danger); color: #ffffff; }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    th {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 8px;
+      text-align: left;
+      border-bottom: 2px solid var(--gold);
+      white-space: nowrap;
+    }
+    td {
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .resumen-box {
+      margin-top: 14px;
+      background: #0b1120;
+      color: #f8fafc;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 12px;
+      white-space: pre-wrap;
+    }
+    .status-banner {
+      margin: 12px 26px 0;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: bold;
+      display: none;
+    }
+    .status-ok { background: var(--success-bg); color: var(--success); border: 1px solid #86efac; display: block; }
+    .status-err { background: var(--danger-bg); color: var(--danger); border: 1px solid #fca5a5; display: block; }
+  </style>
+</head>
+<body>
+  <div id="treze-auth-guard">
+    <div class="guard-card">Verificando sesión activa en el Portal TREZE...</div>
+  </div>
+
+  <div class="container">
+    <header>
+      <div class="brand-box">
+        <img src="../logo-treze.png" alt="Logo TREZE" />
+        <div>
+          <h1>CÁLCULO Y DEUDA DE MORAS</h1>
+          <p>Escritorio Jurídico Zerpa Ponte • Abg. Dr. Norman José Zerpa Ponte • INPREABOGADO 305.057</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a href="../" class="btn-portal">← Portal TREZE</a>
+        <button type="button" class="btn-light" onclick="cerrarSesionPortal()">Salir</button>
+      </div>
+    </header>
+
+    <div class="kpis" id="kpiMoras"></div>
+    <div id="bannerMoras" class="status-banner"></div>
+
+    <div class="main-grid">
+      <section class="panel">
+        <div class="panel-title">Parámetros de Liquidación por Mora</div>
+
+        <div class="form-row">
+          <label for="mDeudor">Deudor / Obligado / Caso *</label>
+          <input type="text" id="mDeudor" placeholder="Nombre o referencia del caso" />
+        </div>
+
+        <div class="form-row-2">
+          <div>
+            <label for="mCuotaUsd">Monto Cuota / Capital Vencido (USD)</label>
+            <input type="number" id="mCuotaUsd" step="0.01" min="0" value="100" />
+          </div>
+          <div>
+            <label for="mCuotas">N.º de Cuotas Vencidas</label>
+            <input type="number" id="mCuotas" step="1" min="1" value="1" />
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div>
+            <label for="mFechaVenc">Fecha de Vencimiento</label>
+            <input type="date" id="mFechaVenc" />
+          </div>
+          <div>
+            <label for="mFechaCorte">Fecha de Corte / Cálculo</label>
+            <input type="date" id="mFechaCorte" />
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div>
+            <label for="mTasaMoraMensual">Tasa Moratoria Mensual (%)</label>
+            <input type="number" id="mTasaMoraMensual" step="0.01" min="0" value="3" />
+          </div>
+          <div>
+            <label for="mTasaBs">Tasa Referencial (Bs./USD)</label>
+            <input type="number" id="mTasaBs" step="0.01" min="0" value="48.50" />
+          </div>
+        </div>
+
+        <div class="btn-group">
+          <button type="button" class="btn-gold" onclick="agregarLiquidacion()">Agregar a Liquidación</button>
+          <button type="button" class="btn-light" onclick="limpiarItems()">Limpiar Lista</button>
+          <button type="button" class="btn-dark" onclick="exportarJSON()">Exportar JSON</button>
+        </div>
+
+        <div id="resumenMoraTexto" class="resumen-box"></div>
+        <div class="btn-group">
+          <button type="button" class="btn-gold" onclick="copiarResumen()">Copiar Liquidación</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title">Detalle de Cuotas y Mora Calculada (<span id="mCount">0</span>)</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Deudor / Caso</th>
+                <th>Días Mora</th>
+                <th>Capital USD</th>
+                <th>Interés Mora USD</th>
+                <th>Total USD</th>
+                <th>Total Bs.</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyMoras"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyABkHu_KEBx4Muz5sJKStWrlswmVMj4my0",
+      authDomain: "treze-sistema.firebaseapp.com",
+      projectId: "treze-sistema",
+      storageBucket: "treze-sistema.firebasestorage.app",
+      messagingSenderId: "18941685867",
+      appId: "1:18941685867:web:bd116c7ff53c6dfd03412e"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    onAuthStateChanged(auth, (user) => {
+      if (!user) {
+        window.location.replace("../");
+        return;
+      }
+      document.getElementById("treze-auth-guard").style.display = "none";
+    });
+
+    window.cerrarSesionPortal = async function cerrarSesionPortal() {
+      await signOut(auth);
+      window.location.replace("../");
+    };
+  </script>
+
+  <script>
+    const STORAGE_KEY = "TREZE_MORAS_V1";
+    let itemsMora = [];
+
+    function hoyISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function fmtUsd(v) {
+      return "$ " + Number(v || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function fmtBs(v) {
+      return "Bs. " + Number(v || 0).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function mostrarBanner(msg, esErr = false) {
+      const el = document.getElementById("bannerMoras");
+      el.textContent = msg;
+      el.className = "status-banner " + (esErr ? "status-err" : "status-ok");
+    }
+
+    function cargarMoras() {
+      try {
+        itemsMora = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        if (!Array.isArray(itemsMora)) itemsMora = [];
+      } catch {
+        itemsMora = [];
+      }
+    }
+
+    function guardarMoras() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(itemsMora));
+    }
+
+    function calcularDias(venc, corte) {
+      if (!venc || !corte) return 0;
+      const d1 = new Date(venc + "T00:00:00");
+      const d2 = new Date(corte + "T00:00:00");
+      const diff = Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+      return diff > 0 ? diff : 0;
+    }
+
+    function agregarLiquidacion() {
+      const deudor = document.getElementById("mDeudor").value.trim() || "Obligación sin nombre";
+      const cuotaUsd = parseFloat(document.getElementById("mCuotaUsd").value) || 0;
+      const cuotas = Math.max(1, parseInt(document.getElementById("mCuotas").value, 10) || 1);
+      const fechaVenc = document.getElementById("mFechaVenc").value;
+      const fechaCorte = document.getElementById("mFechaCorte").value || hoyISO();
+      const tasaMensual = parseFloat(document.getElementById("mTasaMoraMensual").value) || 0;
+      const tasaBs = parseFloat(document.getElementById("mTasaBs").value) || 0;
+
+      const diasMora = calcularDias(fechaVenc, fechaCorte);
+      const capitalUsd = cuotaUsd * cuotas;
+      const interesMoraUsd = capitalUsd * (tasaMensual / 100) * (diasMora / 30);
+      const totalUsd = capitalUsd + interesMoraUsd;
+      const totalBs = totalUsd * tasaBs;
+
+      itemsMora.unshift({
+        deudor,
+        diasMora,
+        capitalUsd,
+        interesMoraUsd,
+        totalUsd,
+        totalBs,
+        fechaCorte
+      });
+
+      guardarMoras();
+      renderTodo();
+      mostrarBanner("Liquidación de mora agregada correctamente.");
+    }
+
+    function eliminarItem(idx) {
+      itemsMora.splice(idx, 1);
+      guardarMoras();
+      renderTodo();
+    }
+
+    function limpiarItems() {
+      if (!itemsMora.length) return;
+      if (!confirm("¿Desea limpiar todos los cálculos de mora guardados?")) return;
+      itemsMora = [];
+      guardarMoras();
+      renderTodo();
+    }
+
+    function renderTodo() {
+      const totCapital = itemsMora.reduce((a, b) => a + (Number(b.capitalUsd) || 0), 0);
+      const totMora = itemsMora.reduce((a, b) => a + (Number(b.interesMoraUsd) || 0), 0);
+      const totGeneralUsd = itemsMora.reduce((a, b) => a + (Number(b.totalUsd) || 0), 0);
+      const totGeneralBs = itemsMora.reduce((a, b) => a + (Number(b.totalBs) || 0), 0);
+
+      document.getElementById("kpiMoras").innerHTML = [
+        { label: "Partidas", val: itemsMora.length },
+        { label: "Capital Vencido (USD)", val: fmtUsd(totCapital) },
+        { label: "Intereses Mora (USD)", val: fmtUsd(totMora) },
+        { label: "Deuda Total (USD)", val: fmtUsd(totGeneralUsd) }
+      ].map(k => `<div class="kpi-card"><div class="kpi-label">${k.label}</div><div class="kpi-val">${k.val}</div></div>`).join("");
+
+      document.getElementById("mCount").textContent = itemsMora.length;
+      const tbody = document.getElementById("tbodyMoras");
+
+      if (!itemsMora.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:18px;color:#64748b;">Agregue una partida en el panel izquierdo para calcular la mora.</td></tr>`;
+      } else {
+        tbody.innerHTML = itemsMora.map((it, i) => `
+          <tr>
+            <td><strong>${it.deudor}</strong><br><span style="color:#64748b;font-size:11px;">Corte: ${it.fechaCorte}</span></td>
+            <td>${it.diasMora} días</td>
+            <td>${fmtUsd(it.capitalUsd)}</td>
+            <td>${fmtUsd(it.interesMoraUsd)}</td>
+            <td><strong>${fmtUsd(it.totalUsd)}</strong></td>
+            <td>${fmtBs(it.totalBs)}</td>
+            <td><button type="button" class="btn-danger" onclick="eliminarItem(${i})">Quitar</button></td>
+          </tr>
+        `).join("");
+      }
+
+      document.getElementById("resumenMoraTexto").textContent = [
+        "*ESCRITORIO JURÍDICO ZERPA PONTE*",
+        "Liquidación Referencial de Deuda y Mora",
+        "----------------------------------------",
+        `Partidas calculadas: ${itemsMora.length}`,
+        `Capital vencido: ${fmtUsd(totCapital)}`,
+        `Intereses por mora: ${fmtUsd(totMora)}`,
+        `*Total adeudado: ${fmtUsd(totGeneralUsd)}* (${fmtBs(totGeneralBs)})`
+      ].join("\n");
+    }
+
+    function copiarResumen() {
+      const txt = document.getElementById("resumenMoraTexto").textContent;
+      navigator.clipboard?.writeText(txt).then(() => mostrarBanner("Liquidación copiada al portapapeles."));
+    }
+
+    function exportarJSON() {
+      const blob = new Blob([JSON.stringify(itemsMora, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Moras_TREZE_${hoyISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("mFechaVenc").value = hoyISO();
+      document.getElementById("mFechaCorte").value = hoyISO();
+      cargarMoras();
+      renderTodo();
+    });
+  </script>
+</body>
+</html>
