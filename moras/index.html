@@ -11,7 +11,6 @@
   <link rel="icon" type="image/png" href="../logo-treze.png" />
 </head>
 <body>
-  <!-- MÓDULO INTEGRABLE: /mora/index.html (TREZE — CUOTAS MENSUALES & DÍAS HÁBILES PRO) -->
   <div id="modulo-treze-moras" class="treze-moras-module" data-module="mora-cuotas" data-route="/mora/index.html">
     <style>
       .treze-moras-module {
@@ -80,6 +79,25 @@
         gap: 12px;
       }
 
+      .treze-moras-module .tm-topbar-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+        background: var(--tm-carbon-950);
+        padding: 8px 10px;
+        border-radius: 14px;
+        border: 1px solid rgba(212, 175, 55, 0.45);
+      }
+
+      .treze-moras-module .tm-topbar-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
       .treze-moras-module .tm-subtabs {
         display: flex;
         gap: 8px;
@@ -91,7 +109,7 @@
       }
 
       .treze-moras-module .tm-subtab-btn {
-        flex: 1 1 130px;
+        flex: 1 1 120px;
         min-height: 40px;
         padding: 8px 12px;
         border-radius: 10px;
@@ -319,7 +337,7 @@
       }
 
       .treze-moras-module .tm-btn {
-        min-height: 44px;
+        min-height: 40px;
         padding: 8px 12px;
         border-radius: 12px;
         font-size: 13px;
@@ -330,6 +348,12 @@
         justify-content: center;
         gap: 6px;
         border: none;
+      }
+
+      .treze-moras-module .tm-btn-dark {
+        background: #1e293b;
+        border: 1px solid #475569;
+        color: #f8fafc;
       }
 
       .treze-moras-module .tm-btn-gold {
@@ -564,6 +588,28 @@
         border-bottom: none;
       }
 
+      .treze-moras-module .tm-guide-step {
+        background: #f8fafc;
+        border-left: 4px solid var(--tm-gold-500);
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin-bottom: 10px;
+      }
+
+      .treze-moras-module .tm-guide-step h4 {
+        font-size: 14px;
+        font-weight: 900;
+        color: var(--tm-navy-900);
+        margin: 0 0 4px;
+      }
+
+      .treze-moras-module .tm-guide-step p {
+        font-size: 13px;
+        color: #334155;
+        line-height: 1.45;
+        margin: 0;
+      }
+
       .treze-moras-module .tm-modal-backdrop {
         position: fixed;
         inset: 0;
@@ -605,7 +651,6 @@
     <div class="tm-stack">
       <div id="tmToast" class="tm-toast tm-hidden" role="status"></div>
 
-      <!-- Acceso integrado del módulo cuando se abre en modo standalone sin sesión previa -->
       <div id="tmAuthCard" class="tm-card-dark tm-hidden" style="max-width:440px;margin:0 auto;width:100%;">
         <h2 style="margin:0;color:var(--tm-gold-300);font-size:16px;font-weight:900;">Acceso Módulo Moras — TREZE</h2>
         <p style="font-size:12px;color:#cbd5e1;margin:4px 0 12px;">Escritorio Jurídico Zerpa Ponte</p>
@@ -618,10 +663,22 @@
       </div>
 
       <div id="tmModuleContent" class="tm-stack">
+        <!-- Barra superior de acciones del módulo: Regresar / Salir -->
+        <div class="tm-topbar-actions">
+          <div class="tm-topbar-group">
+            <button type="button" id="tmBtnRegresar" class="tm-btn tm-btn-dark">← Regresar</button>
+          </div>
+          <div class="tm-topbar-group">
+            <button type="button" id="tmBtnSalir" class="tm-btn tm-btn-dark">Salir</button>
+          </div>
+        </div>
+
+        <!-- Navegación interna incluyendo Manual -->
         <div class="tm-subtabs" role="tablist" aria-label="Secciones del módulo de cuotas y mora">
           <button type="button" class="tm-subtab-btn active" data-tm-view="Calculadora">Calcular Cuotas</button>
           <button type="button" class="tm-subtab-btn" data-tm-view="Cartera">Cartera / Recibos</button>
           <button type="button" class="tm-subtab-btn" data-tm-view="Respaldo">Excel / Backup</button>
+          <button type="button" class="tm-subtab-btn" data-tm-view="Manual">Manual</button>
         </div>
 
         <div class="tm-params-bar">
@@ -878,6 +935,37 @@
             <button type="button" id="tmBtnEjemplo" class="tm-btn tm-btn-danger">Restaurar Caso Ejemplo (Pedro Pérez — 12%)</button>
           </div>
         </div>
+
+        <!-- SUBVISTA 4: MANUAL -->
+        <div id="tmViewManual" class="tm-stack tm-hidden">
+          <div class="tm-banner">
+            <div>
+              <h2>Manual del Módulo — Cuotas Mensuales y Días Hábiles × Porcentaje</h2>
+              <p>Escritorio Jurídico Zerpa Ponte — Guía de cálculo, cartera, recibos y respaldo.</p>
+            </div>
+          </div>
+
+          <div class="tm-card">
+            <div class="tm-guide-step">
+              <h4>1. Cálculo por Días Hábiles Nacionales × Porcentaje Referencial</h4>
+              <p>
+                Calcula las cuotas mensuales desde el mes de inicio hasta el mes límite o fecha de corte, descontando fines de semana y feriados nacionales de Venezuela, multiplicando directamente por el porcentaje o factor seleccionado sin dividir entre 365.
+              </p>
+            </div>
+            <div class="tm-guide-step">
+              <h4>2. Cartera, Abonos y Recibos</h4>
+              <p>
+                En <strong>Cartera / Recibos</strong> puede filtrar por estado, registrar abonos parciales o totales, editar o eliminar registros según permisos y generar recibos para WhatsApp o copia rápida.
+              </p>
+            </div>
+            <div class="tm-guide-step">
+              <h4>3. Exportación CSV / JSON y Navegación</h4>
+              <p>
+                Use <strong>Excel / Backup</strong> para exportar el detalle a CSV o respaldar/restaurar en JSON por UID, y los botones superiores <strong>← Regresar</strong> y <strong>Salir</strong> para volver al sistema principal o cerrar la sesión.
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- MODAL RECIBO -->
@@ -987,7 +1075,9 @@
           onDeleteCliente: null,
           onSaveConfig: null,
           onRegistrarAbono: null,
-          onSyncNow: null
+          onSyncNow: null,
+          onRegresar: null,
+          onLogout: null
         };
 
         const root = document.getElementById('modulo-treze-moras');
@@ -1298,7 +1388,7 @@
             toast('Sin permiso para Excel / Backup');
             return;
           }
-          ['Calculadora', 'Cartera', 'Respaldo'].forEach((v) => {
+          ['Calculadora', 'Cartera', 'Respaldo', 'Manual'].forEach((v) => {
             $('tmView' + v).classList.toggle('tm-hidden', v !== view);
           });
           root.querySelectorAll('.tm-subtab-btn').forEach((b) => {
@@ -1525,6 +1615,22 @@
         }
 
         function bindEvents() {
+          $('tmBtnRegresar').addEventListener('click', () => {
+            if (typeof window.TREZE_CLOUD_HOOKS.onRegresar === 'function') {
+              window.TREZE_CLOUD_HOOKS.onRegresar();
+            } else if (window.history.length > 1) {
+              window.history.back();
+            } else {
+              window.location.href = '../';
+            }
+          });
+
+          $('tmBtnSalir').addEventListener('click', async () => {
+            if (typeof window.TREZE_CLOUD_HOOKS.onLogout === 'function') {
+              await window.TREZE_CLOUD_HOOKS.onLogout();
+            }
+          });
+
           root.querySelectorAll('.tm-subtab-btn').forEach((b) => {
             b.addEventListener('click', () => cambiarSubvista(b.dataset.tmView));
           });
@@ -1853,7 +1959,7 @@
 
     <script type="module">
       import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-      import { getAuth, signInWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+      import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
       import {
         getFirestore,
         doc,
@@ -1901,6 +2007,11 @@
           });
         }
       }
+
+      window.TREZE_CLOUD_HOOKS.onLogout = async function () {
+        await signOut(auth);
+        location.reload();
+      };
 
       window.TREZE_CLOUD_HOOKS.onSaveConfig = async function (cfg) {
         if (!auth.currentUser || !(window.PERMISOS_ACTUALES && window.PERMISOS_ACTUALES.canEdit)) return;
@@ -2037,7 +2148,6 @@
           }
           await iniciarEscucha();
         } else {
-          // Si ya hay sesión o permisos inyectados por el shell anfitrión, no bloquea el módulo
           const tieneSesionExterna = Boolean(window.TREZE_HOST_SESSION);
           if (tieneSesionExterna) {
             authCard?.classList.add("tm-hidden");
