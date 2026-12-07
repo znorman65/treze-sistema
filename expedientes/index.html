@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Expedientes EJZP — Escritorio Jurídico Zerpa Ponte</title>
+  <link rel="icon" type="image/png" href="../logo-treze.png" />
+  <style>
+    :root {
+      --bg-app: #0f172a;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --gold: #b8860b;
+      --gold-soft: #fef9e7;
+      --border: #e2e8f0;
+      --danger: #991b1b;
+      --danger-bg: #fef2f2;
+      --success: #166534;
+      --success-bg: #f0fdf4;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+    }
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.45;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+    }
+    #treze-auth-guard {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: #050506;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+    }
+    .guard-card {
+      max-width: 360px;
+      width: 100%;
+      background: #0f172a;
+      border: 2px solid #d4af37;
+      border-radius: 14px;
+      padding: 20px;
+      color: #f3d266;
+      font-weight: bold;
+      font-size: 13px;
+    }
+    .container {
+      width: 100%;
+      max-width: 100%;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: var(--bg-card);
+      border-radius: 0;
+      overflow-x: hidden;
+      box-shadow: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .container > header,
+    .container > .kpis,
+    .container > .status-banner,
+    .container > .main-grid {
+      width: 100%;
+      max-width: 1680px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    header {
+      max-width: 100% !important;
+      background: linear-gradient(135deg, #0b1120 0%, #1e293b 100%);
+      color: #ffffff;
+      padding: 18px 28px;
+      border-bottom: 3px solid var(--gold);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    header > div:first-child {
+      flex: 1 1 auto;
+      text-align: left;
+    }
+    header h1 {
+      font-size: 18px;
+      letter-spacing: 0.4px;
+      color: #ffffff;
+    }
+    header p {
+      font-size: 12px;
+      color: #f3e5ab;
+      margin-top: 4px;
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-portal {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: #d4af37;
+      color: #0b1120;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .btn-portal:hover { opacity: 0.92; }
+    .badge-gold {
+      background: rgba(184, 134, 11, 0.2);
+      border: 1px solid var(--gold);
+      color: #fde68a;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: bold;
+    }
+    .kpis {
+      max-width: 100% !important;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      justify-items: stretch;
+      gap: 14px;
+      padding: 16px 32px;
+      background: var(--gold-soft);
+      border-bottom: 1px solid var(--border);
+    }
+    .kpi-card {
+      text-align: center;
+      background: #ffffff;
+      border: 1px solid #e6d59a;
+      border-left: 4px solid var(--gold);
+      border-radius: 8px;
+      padding: 10px 14px;
+    }
+    .kpi-label {
+      font-size: 11px;
+      font-weight: bold;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+    .kpi-val {
+      font-size: 22px;
+      font-weight: bold;
+      color: var(--text-main);
+      margin-top: 2px;
+    }
+    .main-grid {
+      flex: 1 0 auto;
+      display: grid;
+      grid-template-columns: minmax(380px, 460px) minmax(0, 1fr);
+      justify-content: center;
+      align-content: center;
+      gap: 22px;
+      padding: 22px 32px;
+    }
+    @media (max-width: 1024px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .panel-title {
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--gold);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+    }
+    .form-row {
+      margin-bottom: 10px;
+    }
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: bold;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 12px;
+      background: #ffffff;
+      color: var(--text-main);
+    }
+    input[readonly] {
+      background: #f1f5f9;
+      font-weight: bold;
+      color: #0f172a;
+    }
+    textarea { min-height: 78px; resize: vertical; }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    button {
+      border: none;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+    button:hover { opacity: 0.9; }
+    .btn-gold { background: var(--gold); color: #ffffff; }
+    .btn-dark { background: #0f172a; color: #ffffff; }
+    .btn-light { background: #e2e8f0; color: #0f172a; }
+    .btn-danger { background: var(--danger); color: #ffffff; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .toolbar input, .toolbar select {
+      max-width: 240px;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    th {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 8px;
+      text-align: left;
+      border-bottom: 2px solid var(--gold);
+      white-space: nowrap;
+    }
+    td {
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr:nth-child(even) td { background: #f8fafc; }
+    tr:hover td { background: #fef9e7; cursor: pointer; }
+    .code-pill {
+      font-family: Consolas, monospace;
+      font-weight: bold;
+      background: #fef9e7;
+      border: 1px solid #e6d59a;
+      padding: 2px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+      display: inline-block;
+    }
+    .status-banner {
+      margin: 10px auto 6px;
+      text-align: center;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: bold;
+      display: none;
+    }
+    .status-ok { background: var(--success-bg); color: var(--success); border: 1px solid #86efac; display: block; }
+    .status-err { background: var(--danger-bg); color: var(--danger); border: 1px solid #fca5a5; display: block; }
+  </style>
+</head>
+<body>
+  <div id="treze-auth-guard">
+    <div class="guard-card">Verificando sesión activa en el Portal TREZE...</div>
+  </div>
+
+  <div class="container">
+    <header>
+      <div>
+        <h1>ESCRITORIO JURÍDICO ZERPA PONTE — SISTEMA DE EXPEDIENTES</h1>
+        <p>Abg. Norman José Zerpa Ponte | INPREABOGADO N.º 305.057 | Lema: &ldquo;Veritas Ante Omnia&rdquo;</p>
+      </div>
+      <div class="header-actions">
+        <a href="../" class="btn-portal">← Portal TREZE</a>
+        <div class="badge-gold">Versión HTML / LocalStorage (Auto-Guardado)</div>
+        <button type="button" class="btn-light" onclick="cerrarSesionPortal()">Salir</button>
+      </div>
+    </header>
+
+    <div class="kpis" id="kpiBar"></div>
+    <div id="statusBanner" class="status-banner"></div>
+
+    <div class="main-grid">
+      <section class="panel">
+        <div class="panel-title">
+          <span>Ficha de Expediente</span>
+          <span id="formModeLabel" style="font-size:11px;color:#b8860b;">Nuevo / Edición</span>
+        </div>
+
+        <div class="form-row-2">
+          <div>
+            <label for="anioInput">Año</label>
+            <input type="number" id="anioInput" value="2026" min="2020" max="2099" />
+          </div>
+          <div>
+            <label for="areaSelect">Código de Área</label>
+            <select id="areaSelect">
+              <option value="">-- Seleccione --</option>
+              <option value="INM">INM — Inmobiliario y Urbanístico</option>
+              <option value="CIV">CIV — Civil General</option>
+              <option value="MER">MER — Mercantil y Corporativo</option>
+              <option value="LAB">LAB — Laboral</option>
+              <option value="PEN">PEN — Penal y Procesal Penal</option>
+              <option value="CON">CON — Constitucional</option>
+              <option value="FAM">FAM — Familia y Protección</option>
+              <option value="ADM">ADM — Administrativo y Tributario</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label for="nExpInput">N.º Expediente EJZP (Generación Automática)</label>
+          <input type="text" id="nExpInput" readonly placeholder="Se genera al elegir Área o guardar" />
+        </div>
+
+        <div class="form-row">
+          <label for="clienteInput">Cliente / Representado *</label>
+          <input type="text" id="clienteInput" placeholder="Nombre completo o denominación" />
+        </div>
+
+        <div class="form-row-2">
+          <div>
+            <label for="cedulaInput">Cédula / RIF</label>
+            <input type="text" id="cedulaInput" placeholder="V-00.000.000 o J-00000000-0" />
+          </div>
+          <div>
+            <label for="estadoSelect">Estado del Caso</label>
+            <select id="estadoSelect">
+              <option value="Observado / No Comprar Aún">Observado / No Comprar Aún</option>
+              <option value="En Curso / Litigio">En Curso / Litigio</option>
+              <option value="En Trámite">En Trámite</option>
+              <option value="En Seguimiento">En Seguimiento</option>
+              <option value="Cautelar / Impugnación">Cautelar / Impugnación</option>
+              <option value="Cerrado / Archivado">Cerrado / Archivado</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label for="contraparteInput">Contraparte / Tercero</label>
+          <input type="text" id="contraparteInput" placeholder="Contraparte, querellado o ente" />
+        </div>
+
+        <div class="form-row">
+          <label for="organoInput">Órgano / Despacho</label>
+          <input type="text" id="organoInput" placeholder="Tribunal, Fiscalía, Registro, Alcaldía..." />
+        </div>
+
+        <div class="form-row">
+          <label for="refInput">Referencia Externa</label>
+          <input type="text" id="refInput" placeholder="N.º causa fiscal, asunto judicial, tomo, oficio..." />
+        </div>
+
+        <div class="form-row">
+          <label for="obsInput">Observaciones y Avance</label>
+          <textarea id="obsInput" placeholder="Resumen técnico, hechos, fundamentos y actuaciones..."></textarea>
+        </div>
+
+        <div class="btn-group">
+          <button type="button" class="btn-dark" onclick="nuevoExpediente()">Nuevo Código</button>
+          <button type="button" class="btn-gold" onclick="guardarExpediente()">Guardar / Actualizar</button>
+          <button type="button" class="btn-light" onclick="limpiarFormulario()">Limpiar</button>
+          <button type="button" class="btn-danger" onclick="eliminarExpediente()">Eliminar</button>
+        </div>
+        <div class="btn-group">
+          <button type="button" class="btn-light" onclick="exportarJSON()">Exportar Respaldo (.json)</button>
+          <button type="button" class="btn-light" onclick="restaurarBaseInicial()">Restaurar Base Inicial</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title">
+          <span>Base de Datos de Expedientes (<span id="countBadge">0</span>)</span>
+          <span style="font-size:11px;color:#475569;">Clic en una fila para cargar/editar</span>
+        </div>
+
+        <div class="toolbar">
+          <input type="text" id="buscarInput" placeholder="Buscar por código, cliente, órgano..." oninput="renderTabla()" />
+          <select id="filtroArea" onchange="renderTabla()">
+            <option value="">Todas las Áreas</option>
+            <option value="INM">INM</option>
+            <option value="CIV">CIV</option>
+            <option value="MER">MER</option>
+            <option value="LAB">LAB</option>
+            <option value="PEN">PEN</option>
+            <option value="CON">CON</option>
+            <option value="FAM">FAM</option>
+            <option value="ADM">ADM</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>N.º EJZP</th>
+                <th>Área</th>
+                <th>Cliente</th>
+                <th>Órgano / Despacho</th>
+                <th>Estado</th>
+                <th>Últ. Act.</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyExpedientes"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyABkHu_KEBx4Muz5sJKStWrlswmVMj4my0",
+      authDomain: "treze-sistema.firebaseapp.com",
+      projectId: "treze-sistema",
+      storageBucket: "treze-sistema.firebasestorage.app",
+      messagingSenderId: "18941685867",
+      appId: "1:18941685867:web:bd116c7ff53c6dfd03412e"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    onAuthStateChanged(auth, (user) => {
+      if (!user) {
+        window.location.replace("../");
+        return;
+      }
+      document.getElementById("treze-auth-guard").style.display = "none";
+    });
+
+    window.cerrarSesionPortal = async function cerrarSesionPortal() {
+      await signOut(auth);
+      window.location.replace("../");
+    };
+  </script>
+
+  <script>
+    const STORAGE_KEY = "EJZP_EXPEDIENTES_DB_V1";
+    const CASOS_INICIALES = [
+      {
+        id: 1, nExp: "EJZP-2026-INM-001", anio: 2026, codArea: "INM",
+        cliente: "Jesús Adán Maitán", cedula: "Por verificar",
+        contraparte: "Angélica M. Farías R. (C.I. V-16.248.963) / Vendedor por identificar",
+        organo: "Alcaldía de Baruta (Dirección de Catastro) / Registro Público de Baruta",
+        ref: "Oficio Catastro DC N.º 795 (17/11/2026); Trámite N.º 783 (10/11/2026)",
+        estado: "Observado / No Comprar Aún", fechaApertura: "2026-11-21", ultimaAct: "2026-11-21",
+        obs: "Terreno en Ojo de Agua, calle principal, sector La Lucha, casa N.º 1-A, Mun. Baruta, Edo. Miranda (COOR REGVEN 1.152.850-1.152.900 N / 733.100-733.150 E). Zonificación AO-2. Sin inscripción catastral formal ni tracto sucesivo acreditado. Improcedente título supletorio de terreno con el oficio catastral. Alerta Art. 471-A Código Penal."
+      },
+      {
+        id: 2, nExp: "EJZP-2026-INM-002", anio: 2026, codArea: "INM",
+        cliente: "Colectivo Conjunto Residencial Ananda (26 representados / 17 unidades)", cedula: "Varios / Por consolidar",
+        contraparte: "Contraparte / Querellantes / Entes en Causa",
+        organo: "Ministerio Público / Juzgados de Control y Corte de Apelaciones",
+        ref: "Causa Fiscal MP-60212-2024; Asunto OP04-P-2026-001458; Acumulados OP04-P-2026-001695 y OP04-P-2026-001696",
+        estado: "En Curso / Litigio", fechaApertura: "2026-09-21", ultimaAct: "2026-10-20",
+        obs: "Defensa colectiva e impugnación de medidas cautelares reales e innominadas sobre 17 unidades habitacionales. Acta de juramentación (21/09/2026) y apelación contra auto de medidas cautelares (20/10/2026). Co-defensa con Abg. María Luisa Rodríguez (Inpreabogado 47.155)."
+      },
+      {
+        id: 3, nExp: "EJZP-2026-INM-003", anio: 2026, codArea: "INM",
+        cliente: "Representados / Propietarios Edificio Yaque Club y Otros", cedula: "Por verificar",
+        contraparte: "Contraparte Inmobiliaria / Terceros",
+        organo: "Fiscalía Segunda / Tribunales Penales (Estado Nueva Esparta)",
+        ref: "Expedientes MP-230349-2023 y OP01-P-2007-004712",
+        estado: "En Seguimiento", fechaApertura: "2026-01-15", ultimaAct: "2026-11-01",
+        obs: "Asunto inmobiliario-penal en seguimiento ante Fiscalía Segunda y Tribunales Penales del Estado Nueva Esparta."
+      },
+      {
+        id: 4, nExp: "EJZP-2026-PEN-001", anio: 2026, codArea: "PEN",
+        cliente: "Yoryis José Carrillo Sánchez", cedula: "Por verificar",
+        contraparte: "Ministerio Público / Parte afectada en investigación",
+        organo: "Fiscalía 15° del Ministerio Público / Tribunal de Control (Nueva Esparta)",
+        ref: "Causa MP-58334-2026 (Oficio N.E. F15-0937)",
+        estado: "Cerrado / Archivado", fechaApertura: "2026-06-10", ultimaAct: "2026-11-01",
+        obs: "Solicitud de entrega de vehículo Chevrolet Chevy C2, Placa AB349AP, vinculada a la Causa MP-58334-2026 y Oficio N.E. F15-0937."
+      },
+      {
+        id: 5, nExp: "EJZP-2026-CIV-001", anio: 2026, codArea: "CIV",
+        cliente: "Luis José Moreno", cedula: "Por verificar",
+        contraparte: "Demandada / Parte contraria en juicio civil",
+        organo: "Juzgado Segundo de Primera Instancia en lo Civil, Mercantil y Tránsito (Nueva Esparta)",
+        ref: "Expediente T-3-INST-0217-26",
+        estado: "En Curso / Litigio", fechaApertura: "2026-05-12", ultimaAct: "2026-11-01",
+        obs: "Acción mero declarativa de unión estable de hecho / concubinato ante el Juzgado Segundo de Primera Instancia Civil, Mercantil y Tránsito de Nueva Esparta."
+      },
+      {
+        id: 6, nExp: "EJZP-2026-CON-001", anio: 2026, codArea: "CON",
+        cliente: "Jorge Darwin Rojas Ojeda", cedula: "Por verificar",
+        contraparte: "Órgano policial / SIIPOL / Ente custodio de registro",
+        organo: "Tribunal de Municipio en Funciones de Control (Nueva Esparta)",
+        ref: "Causa de origen BJ01-P-2013-000038 (Anzoátegui — Oficio N.º 3164)",
+        estado: "En Trámite", fechaApertura: "2026-07-08", ultimaAct: "2026-11-01",
+        obs: "Acción constitucional de Hábeas Data ante SIIPOL con antecedente en causa de origen BJ01-P-2013-000038 (Anzoátegui — Oficio N.º 3164)."
+      },
+      {
+        id: 7, nExp: "EJZP-2026-ADM-001", anio: 2026, codArea: "ADM",
+        cliente: "Carlos David Santana Salazar", cedula: "Por verificar",
+        contraparte: "Administración Pública / Órgano competente",
+        organo: "Juzgado Superior Estadal Contencioso Administrativo (Nueva Esparta)",
+        ref: "Resolución 017-2026 (Ref. expediente judicial OP04-D-2025-000087)",
+        estado: "En Trámite", fechaApertura: "2026-08-19", ultimaAct: "2026-11-01",
+        obs: "Asunto contencioso administrativo funcionarial bajo Resolución 017-2026, vinculado a la referencia judicial OP04-D-2025-000087."
+      },
+      {
+        id: 8, nExp: "EJZP-2026-PEN-002", anio: 2026, codArea: "PEN",
+        cliente: "Aura Marina Ordaz Quijada (y protección de su hijo Angelo David Cardoza)",
+        cedula: "V-8.381.486 (ref. ant. V-8.831.486) / Hijo: V-18.114.676",
+        contraparte: "Sumary Rondón Marín (C.I. V-18.400.851)",
+        organo: "Fiscalía Superior MP Nueva Esparta / Tribunal de Juicio (Acusación Privada) y Tribunal de Control (Querella Penal)",
+        ref: "Reg. Subalterno Gómez N.° 19, Tomo 2 (07/08/2001), Planilla H-99-0101173; Cert. Sindicatura SM 033-09-2026 (25/09/2026); Denuncia Prefectura Santa Ana N.° 123-2246 (21/10/2026) y Medida 23/10/2026",
+        estado: "En Curso / Litigio", fechaApertura: "2026-11-26", ultimaAct: "2026-11-26",
+        obs: "Terreno de 530 m² en Altagracia, Sector La Sabana, Mun. Gómez, Edo. Nueva Esparta (sin servidumbre). Redacción de dos (2) escritos separados por técnica procesal: (1) Acusación Privada ante Tribunal de Juicio por Difamación Agravada Continuada e Injuria Agravada Continuada (Arts. 442, 444, 446 y 99 CP; Arts. 391 y ss. COPP) por campaña en redes sociales; y (2) Querella Penal ante Tribunal de Control por delitos de acción pública: Simulación de Hecho Punible (Art. 239 CP), Instigación al Odio y Hostigamiento (Arts. 274-276 COPP), incluyendo el ingreso provocador de un camión dentro del terreno de la representada con posterioridad a la medida de alejamiento dictada por la Prefectura de Santa Ana el 23/10/2026 contra Angelo David Cardoza."
+      }
+    ];
+
+    let expedientes = [];
+
+    function hoyISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function mostrarEstado(msg, esError = false) {
+      const el = document.getElementById("statusBanner");
+      el.textContent = msg;
+      el.className = "status-banner " + (esError ? "status-err" : "status-ok");
+    }
+
+    function cargarDatos() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        try {
+          expedientes = JSON.parse(raw);
+          if (Array.isArray(expedientes) && expedientes.length > 0) return;
+        } catch (e) {}
+      }
+      expedientes = JSON.parse(JSON.stringify(CASOS_INICIALES));
+      guardarStorage();
+    }
+
+    function guardarStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(expedientes));
+    }
+
+    function generarCodigo(anio, codArea) {
+      const cleanArea = (codArea || "").trim().toUpperCase();
+      const y = parseInt(anio, 10) || new Date().getFullYear();
+      const count = expedientes.filter(x => parseInt(x.anio, 10) === y && (x.codArea || "").toUpperCase() === cleanArea).length;
+      const seq = String(count + 1).padStart(3, "0");
+      return `EJZP-${y}-${cleanArea}-${seq}`;
+    }
+
+    function nuevoExpediente() {
+      const area = document.getElementById("areaSelect").value;
+      const anio = document.getElementById("anioInput").value || new Date().getFullYear();
+      if (!area) {
+        mostrarEstado("Seleccione primero el Código de Área para generar la nomenclatura.", true);
+        return;
+      }
+      document.getElementById("nExpInput").value = generarCodigo(anio, area);
+      document.getElementById("clienteInput").focus();
+      mostrarEstado("Nuevo código generado automáticamente.");
+    }
+
+    function guardarExpediente() {
+      const anio = parseInt(document.getElementById("anioInput").value, 10) || new Date().getFullYear();
+      const codArea = document.getElementById("areaSelect").value.trim().toUpperCase();
+      const cliente = document.getElementById("clienteInput").value.trim();
+      if (!codArea || !cliente) {
+        mostrarEstado("Debe completar al menos el Código de Área y el Cliente.", true);
+        return;
+      }
+      let nExp = document.getElementById("nExpInput").value.trim().toUpperCase();
+      const idxExist = expedientes.findIndex(x => x.nExp.toUpperCase() === nExp);
+      if (!nExp || idxExist === -1) {
+        nExp = generarCodigo(anio, codArea);
+        document.getElementById("nExpInput").value = nExp;
+      }
+
+      const payload = {
+        id: idxExist >= 0 ? expedientes[idxExist].id : (expedientes.length ? Math.max(...expedientes.map(x => x.id || 0)) + 1 : 1),
+        nExp,
+        anio,
+        codArea,
+        cliente,
+        cedula: document.getElementById("cedulaInput").value.trim() || "Por verificar",
+        contraparte: document.getElementById("contraparteInput").value.trim(),
+        organo: document.getElementById("organoInput").value.trim(),
+        ref: document.getElementById("refInput").value.trim(),
+        estado: document.getElementById("estadoSelect").value,
+        fechaApertura: idxExist >= 0 ? expedientes[idxExist].fechaApertura : hoyISO(),
+        ultimaAct: hoyISO(),
+        obs: document.getElementById("obsInput").value.trim()
+      };
+
+      if (idxExist >= 0) {
+        expedientes[idxExist] = payload;
+        mostrarEstado(`Expediente ${nExp} actualizado y guardado automáticamente.`);
+      } else {
+        expedientes.push(payload);
+        mostrarEstado(`Nuevo expediente ${nExp} agregado y guardado automáticamente.`);
+      }
+
+      guardarStorage();
+      renderTodo();
+    }
+
+    function seleccionarFila(nExp) {
+      const item = expedientes.find(x => x.nExp === nExp);
+      if (!item) return;
+      document.getElementById("anioInput").value = item.anio;
+      document.getElementById("areaSelect").value = item.codArea;
+      document.getElementById("nExpInput").value = item.nExp;
+      document.getElementById("clienteInput").value = item.cliente;
+      document.getElementById("cedulaInput").value = item.cedula || "";
+      document.getElementById("contraparteInput").value = item.contraparte || "";
+      document.getElementById("organoInput").value = item.organo || "";
+      document.getElementById("refInput").value = item.ref || "";
+      document.getElementById("estadoSelect").value = item.estado || "En Trámite";
+      document.getElementById("obsInput").value = item.obs || "";
+      mostrarEstado(`Cargado ${item.nExp} para consulta o edición.`);
+    }
+
+    function limpiarFormulario() {
+      document.getElementById("nExpInput").value = "";
+      document.getElementById("clienteInput").value = "";
+      document.getElementById("cedulaInput").value = "";
+      document.getElementById("contraparteInput").value = "";
+      document.getElementById("organoInput").value = "";
+      document.getElementById("refInput").value = "";
+      document.getElementById("obsInput").value = "";
+      document.getElementById("areaSelect").value = "";
+      document.getElementById("anioInput").value = new Date().getFullYear();
+    }
+
+    function eliminarExpediente() {
+      const nExp = document.getElementById("nExpInput").value.trim().toUpperCase();
+      if (!nExp) {
+        mostrarEstado("Seleccione primero un expediente para eliminar.", true);
+        return;
+      }
+      if (!confirm(`¿Confirma eliminar el expediente ${nExp}?`)) return;
+      expedientes = expedientes.filter(x => x.nExp.toUpperCase() !== nExp);
+      guardarStorage();
+      limpiarFormulario();
+      renderTodo();
+      mostrarEstado(`Expediente ${nExp} eliminado.`);
+    }
+
+    function restaurarBaseInicial() {
+      if (!confirm("¿Desea restaurar la base inicial con los 8 expedientes registrados?")) return;
+      expedientes = JSON.parse(JSON.stringify(CASOS_INICIALES));
+      guardarStorage();
+      limpiarFormulario();
+      renderTodo();
+      mostrarEstado("Base inicial restaurada correctamente.");
+    }
+
+    function exportarJSON() {
+      const blob = new Blob([JSON.stringify(expedientes, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Respaldo_Expedientes_EJZP_${hoyISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      mostrarEstado("Respaldo .json exportado.");
+    }
+
+    function renderKPIs() {
+      const total = expedientes.length;
+      const byArea = code => expedientes.filter(x => x.codArea === code).length;
+      const cards = [
+        { label: "Total Expedientes", val: total },
+        { label: "Inmobiliario (INM)", val: byArea("INM") },
+        { label: "Penal (PEN)", val: byArea("PEN") },
+        { label: "Civil (CIV)", val: byArea("CIV") },
+        { label: "Constitucional (CON)", val: byArea("CON") },
+        { label: "Cont. Adm. (ADM)", val: byArea("ADM") }
+      ];
+      document.getElementById("kpiBar").innerHTML = cards.map(c =>
+        `<div class="kpi-card"><div class="kpi-label">${c.label}</div><div class="kpi-val">${c.val}</div></div>`
+      ).join("");
+    }
+
+    function renderTabla() {
+      const q = (document.getElementById("buscarInput").value || "").trim().toLowerCase();
+      const areaFilter = document.getElementById("filtroArea").value;
+      const filtrados = expedientes.filter(x => {
+        const matchArea = !areaFilter || x.codArea === areaFilter;
+        const blob = `${x.nExp} ${x.codArea} ${x.cliente} ${x.organo} ${x.ref} ${x.estado}`.toLowerCase();
+        const matchQ = !q || blob.includes(q);
+        return matchArea && matchQ;
+      });
+      document.getElementById("countBadge").textContent = filtrados.length;
+      const tbody = document.getElementById("tbodyExpedientes");
+      if (filtrados.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:18px;color:#64748b;">No se encontraron expedientes con ese criterio.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtrados.map(x => `
+        <tr onclick="seleccionarFila('${x.nExp.replace(/'/g, "\\'")}')">
+          <td><span class="code-pill">${x.nExp}</span></td>
+          <td><strong>${x.codArea}</strong></td>
+          <td><strong>${x.cliente}</strong><br><span style="color:#64748b;font-size:11px;">${x.cedula || ""}</span></td>
+          <td>${x.organo || ""}</td>
+          <td>${x.estado || ""}</td>
+          <td style="white-space:nowrap;">${x.ultimaAct || ""}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderTodo() {
+      renderKPIs();
+      renderTabla();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      cargarDatos();
+      renderTodo();
+      mostrarEstado("Sistema EJZP iniciado automáticamente con todos los expedientes cargados.");
+    });
+  </script>
+</body>
+</html>
