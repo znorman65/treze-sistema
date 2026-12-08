@@ -74,13 +74,19 @@
       align-items: center;
       gap: 14px;
     }
+    @keyframes rotarLogoTreze {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
     .brand-box img {
       width: 48px;
       height: 48px;
-      border-radius: 10px;
+      border-radius: 50%;
       border: 1.5px solid #d4af37;
       object-fit: contain;
       background: #050506;
+      animation: rotarLogoTreze 9s linear infinite;
+      will-change: transform;
     }
     header h1 {
       font-size: 18px;
@@ -597,7 +603,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyABkHu_KEBx4Muz5sJKStWrlswmVMj4my0",
@@ -612,6 +618,7 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
+    const COLECCION_DILIGENCIAS = "diligencias_abonos_treze";
 
     function resolverPermisosDiligencias(email, rawData) {
       const mail = String(email || "").trim().toLowerCase();
@@ -659,6 +666,10 @@
       };
     }
 
+    function idDocDesdeRecibo(recibo) {
+      return encodeURIComponent(String(recibo || "").trim().toUpperCase());
+    }
+
     window.TREZE_FIRESTORE_API = {
       async cargarPermisoUsuario(email) {
         const mail = String(email || "").trim().toLowerCase();
@@ -668,6 +679,25 @@
       async guardarPermisoUsuario(email, payload) {
         const mail = String(email || "").trim().toLowerCase();
         await setDoc(doc(db, "permisos_usuarios", mail), payload, { merge: true });
+      },
+      async listarDiligenciasRemotas() {
+        const snap = await getDocs(collection(db, COLECCION_DILIGENCIAS));
+        const lista = [];
+        snap.forEach((d) => {
+          const val = d.data();
+          if (val && (val.representado || val.concepto || val.recibo)) {
+            lista.push(val);
+          }
+        });
+        return lista;
+      },
+      async guardarDiligenciaRemota(item) {
+        if (!item || !item.recibo) return;
+        await setDoc(doc(db, COLECCION_DILIGENCIAS, idDocDesdeRecibo(item.recibo)), item, { merge: true });
+      },
+      async eliminarDiligenciaRemota(recibo) {
+        if (!recibo) return;
+        await deleteDoc(doc(db, COLECCION_DILIGENCIAS, idDocDesdeRecibo(recibo)));
       }
     };
 
@@ -722,6 +752,9 @@
       }
       if (typeof window.actualizarVisibilidadBotonGodPermisos === "function") {
         window.actualizarVisibilidadBotonGodPermisos(window.PERMISOS_ACTUALES);
+      }
+      if (typeof window.sincronizarConFirestore === "function") {
+        window.sincronizarConFirestore();
       }
     });
 
@@ -910,6 +943,53 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(registros));
     }
 
+    function fusionarRegistros(locales, remotos) {
+      const mapa = new Map();
+      const claveDe = (item, fallbackIdx) => {
+        const rec = String((item && item.recibo) || "").trim().toUpperCase();
+        if (rec) return "REC:" + rec;
+        const rep = String((item && item.representado) || "").trim().toUpperCase();
+        const fec = String((item && item.fecha) || "").trim();
+        const con = String((item && item.concepto) || "").trim().toUpperCase();
+        return `GEN:${rep}|${fec}|${con}|${fallbackIdx}`;
+      };
+
+      (Array.isArray(remotos) ? remotos : []).forEach((r, i) => {
+        mapa.set(claveDe(r, i), r);
+      });
+      (Array.isArray(locales) ? locales : []).forEach((l, i) => {
+        const k = claveDe(l, i);
+        const previo = mapa.get(k);
+        mapa.set(k, previo ? { ...previo, ...l } : l);
+      });
+
+      return Array.from(mapa.values());
+    }
+
+    window.sincronizarConFirestore = async function sincronizarConFirestore() {
+      if (!window.TREZE_FIRESTORE_API || typeof window.TREZE_FIRESTORE_API.listarDiligenciasRemotas !== "function") {
+        return;
+      }
+      try {
+        const remotos = await window.TREZE_FIRESTORE_API.listarDiligenciasRemotas();
+        const antesCount = registros.length;
+        registros = fusionarRegistros(registros, remotos);
+        guardarStorage();
+        registros.forEach(r => {
+          if (r && r.recibo) confirmarYPersistirCorrelativo(r.recibo, obtenerAnioActivo());
+        });
+        if (editIndex < 0) {
+          aplicarCorrelativoAutomatico();
+        }
+        renderTodo();
+        if (remotos.length > 0 && registros.length > antesCount) {
+          mostrarBanner(`Base de datos sincronizada (${registros.length} registros disponibles).`);
+        }
+      } catch (e) {
+        console.warn("Sincronización remota en segundo plano no disponible:", e);
+      }
+    };
+
     function construirRecibo(item) {
       const saldo = Math.max(0, (Number(item.montoUsd) || 0) - (Number(item.abonoUsd) || 0));
       const tasa = obtenerTasaReferencialActiva();
@@ -1003,6 +1083,9 @@
       clienteSeleccionadoEC = item.representado;
       editIndex = -1;
       guardarStorage();
+      if (window.TREZE_FIRESTORE_API && typeof window.TREZE_FIRESTORE_API.guardarDiligenciaRemota === "function") {
+        window.TREZE_FIRESTORE_API.guardarDiligenciaRemota(item).catch(err => console.warn("No se pudo respaldar en Firestore:", err));
+      }
       renderTodo();
       limpiarRegistro();
       mostrarBanner(mensajeEstado);
@@ -1063,9 +1146,13 @@
         return;
       }
       if (!confirm("¿Desea eliminar el registro seleccionado?")) return;
+      const eliminado = registros[editIndex];
       registros.splice(editIndex, 1);
       editIndex = -1;
       guardarStorage();
+      if (eliminado && eliminado.recibo && window.TREZE_FIRESTORE_API && typeof window.TREZE_FIRESTORE_API.eliminarDiligenciaRemota === "function") {
+        window.TREZE_FIRESTORE_API.eliminarDiligenciaRemota(eliminado.recibo).catch(err => console.warn("No se pudo borrar en Firestore:", err));
+      }
       limpiarRegistro();
       renderTodo();
       mostrarBanner("Registro eliminado.");
