@@ -711,6 +711,12 @@
           },
           (err) => {
             console.warn("Escucha en tiempo real de diligencias pausada o sin permiso:", err);
+            if (typeof window.mostrarBanner === "function") {
+              window.mostrarBanner(
+                "No se pudo leer la base remota de Diligencias (verifique reglas de Firestore para 'diligencias_abonos_treze').",
+                true
+              );
+            }
           }
         );
       },
@@ -967,6 +973,7 @@
       el.textContent = msg;
       el.className = "status-banner " + (esErr ? "status-err" : "status-ok");
     }
+    window.mostrarBanner = mostrarBanner;
 
     function cargar() {
       try {
@@ -1005,7 +1012,6 @@
     }
 
     window.aplicarRemotosEnVivo = function aplicarRemotosEnVivo(remotos) {
-      const antesCount = registros.length;
       registros = fusionarRegistros(registros, remotos);
       guardarStorage();
       registros.forEach(r => {
@@ -1015,8 +1021,8 @@
         aplicarCorrelativoAutomatico();
       }
       renderTodo();
-      if (Array.isArray(remotos) && remotos.length > 0 && registros.length > antesCount) {
-        mostrarBanner(`Base de datos sincronizada en línea (${registros.length} registros).`);
+      if (Array.isArray(remotos) && remotos.length > 0) {
+        mostrarBanner(`Registros sincronizados (${registros.length} en total).`);
       }
     };
 
@@ -1029,6 +1035,10 @@
         window.aplicarRemotosEnVivo(remotos);
       } catch (e) {
         console.warn("Sincronización remota en segundo plano no disponible:", e);
+        mostrarBanner(
+          "No se pudieron cargar registros remotos de Diligencias: " + (e.message || "verifique permisos de Firestore"),
+          true
+        );
       }
     };
 
