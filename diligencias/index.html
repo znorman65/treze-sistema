@@ -183,6 +183,11 @@
       background: #ffffff;
       color: var(--text-main);
     }
+    input[readonly] {
+      background: #f1f5f9;
+      font-weight: bold;
+      color: #0f172a;
+    }
     textarea { min-height: 70px; resize: vertical; }
     .btn-group {
       display: flex;
@@ -296,8 +301,8 @@
 
         <div class="form-row-2">
           <div>
-            <label for="dRecibo">N.º de Recibo *</label>
-            <input type="text" id="dRecibo" placeholder="REC-2026-0001" />
+            <label for="dRecibo">N.º de Recibo (Automático)</label>
+            <input type="text" id="dRecibo" placeholder="REC-2026-0001" readonly />
           </div>
           <div>
             <label for="dCedula">Cédula / RIF</label>
@@ -644,7 +649,6 @@
 
     function extraerSecuenciaDelAnio(codigoRecibo, anioObjetivo) {
       const texto = String(codigoRecibo || "").trim().toUpperCase();
-      // Coincide con formatos como REC-2026-0001 o 2026-0001
       const matchAnual = texto.match(/^(?:REC-)?(\d{4})[-_/](\d+)$/);
       if (matchAnual) {
         const anioCodigo = Number(matchAnual[1]);
@@ -693,6 +697,17 @@
           guardarMapaCorrelativosAnuales(mapa);
         }
       }
+    }
+
+    function aplicarCorrelativoAutomatico() {
+      const inputRecibo = document.getElementById("dRecibo");
+      if (!inputRecibo) return;
+      if (editIndex >= 0) {
+        inputRecibo.readOnly = false;
+        return;
+      }
+      inputRecibo.readOnly = true;
+      inputRecibo.value = generarNumeroReciboSugerido(obtenerAnioActivo());
     }
 
     function fmtUsd(v) {
@@ -788,13 +803,13 @@
       }
 
       const anioActual = obtenerAnioActivo();
-      if (!esEdicion && !document.getElementById("dRecibo").value.trim()) {
+      if (!esEdicion) {
         document.getElementById("dRecibo").value = generarNumeroReciboSugerido(anioActual);
       }
 
       const item = actualizarReciboDesdeFormulario();
       if (!item.representado || !item.concepto || !item.recibo) {
-        mostrarBanner("Complete al menos el N.º de Recibo, el Representado y el Concepto.", true);
+        mostrarBanner("Complete al menos el Representado y el Concepto.", true);
         return;
       }
 
@@ -803,7 +818,6 @@
         confirmarYPersistirCorrelativo(item.recibo, anioActual);
         mostrarBanner("Registro actualizado correctamente.");
       } else {
-        // Evita duplicar correlativo si ya existiera
         const existeMismoCodigo = registros.some(
           r => String(r.recibo || "").trim().toUpperCase() === item.recibo.toUpperCase()
         );
@@ -822,8 +836,10 @@
       renderTodo();
 
       if (!esEdicion) {
-        document.getElementById("dRecibo").value = generarNumeroReciboSugerido(obtenerAnioActivo());
+        aplicarCorrelativoAutomatico();
         actualizarReciboDesdeFormulario();
+      } else {
+        aplicarCorrelativoAutomatico();
       }
     }
 
@@ -831,6 +847,7 @@
       const item = registros[idx];
       if (!item) return;
       editIndex = idx;
+      aplicarCorrelativoAutomatico();
       document.getElementById("dRecibo").value = item.recibo || "";
       document.getElementById("dCedula").value = item.cedula || "";
       document.getElementById("dRepresentado").value = item.representado || "";
@@ -855,7 +872,7 @@
       document.getElementById("dExpediente").value = "";
       document.getElementById("dFecha").value = hoyISO();
       document.getElementById("dFechaAbono").value = hoyISO();
-      document.getElementById("dRecibo").value = generarNumeroReciboSugerido(obtenerAnioActivo());
+      aplicarCorrelativoAutomatico();
       document.getElementById("dConcepto").value = "";
       document.getElementById("dMontoUsd").value = "0";
       document.getElementById("dAbonoUsd").value = "0";
@@ -997,7 +1014,7 @@
 
     document.getElementById("dFecha").addEventListener("change", () => {
       if (editIndex < 0) {
-        document.getElementById("dRecibo").value = generarNumeroReciboSugerido(obtenerAnioActivo());
+        aplicarCorrelativoAutomatico();
         actualizarReciboDesdeFormulario();
       }
     });
@@ -1006,7 +1023,7 @@
       document.getElementById("dFecha").value = hoyISO();
       document.getElementById("dFechaAbono").value = hoyISO();
       cargar();
-      document.getElementById("dRecibo").value = generarNumeroReciboSugerido(obtenerAnioActivo());
+      aplicarCorrelativoAutomatico();
       renderTodo();
       actualizarReciboDesdeFormulario();
     });
