@@ -591,6 +591,7 @@
 
   <script>
     const STORAGE_KEY = "TREZE_DILIGENCIAS_ABONOS_V1";
+    const CORRELATIVO_ANUAL_KEY = "TREZE_DILIGENCIAS_CORRELATIVO_ANUAL_V1";
     let registros = [];
     let editIndex = -1;
 
@@ -620,10 +621,78 @@
       return new Date().toISOString().slice(0, 10);
     }
 
-    function generarNumeroReciboSugerido() {
-      const year = new Date().getFullYear();
-      const correlativo = String(registros.length + 1).padStart(4, "0");
-      return `REC-${year}-${correlativo}`;
+    function obtenerAnioActivo() {
+      const fechaInput = document.getElementById("dFecha")?.value;
+      if (fechaInput && /^\d{4}-\d{2}-\d{2}$/.test(fechaInput)) {
+        return Number(fechaInput.slice(0, 4));
+      }
+      return new Date().getFullYear();
+    }
+
+    function cargarMapaCorrelativosAnuales() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(CORRELATIVO_ANUAL_KEY) || "{}");
+        return raw && typeof raw === "object" ? raw : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function guardarMapaCorrelativosAnuales(mapa) {
+      localStorage.setItem(CORRELATIVO_ANUAL_KEY, JSON.stringify(mapa));
+    }
+
+    function extraerSecuenciaDelAnio(codigoRecibo, anioObjetivo) {
+      const texto = String(codigoRecibo || "").trim().toUpperCase();
+      // Coincide con formatos como REC-2026-0001 o 2026-0001
+      const matchAnual = texto.match(/^(?:REC-)?(\d{4})[-_/](\d+)$/);
+      if (matchAnual) {
+        const anioCodigo = Number(matchAnual[1]);
+        const seq = parseInt(matchAnual[2], 10);
+        return anioCodigo === anioObjetivo && Number.isFinite(seq) ? seq : 0;
+      }
+      return 0;
+    }
+
+    function obtenerSiguienteNumeroEnteroAnual(anioObjetivo) {
+      const mapa = cargarMapaCorrelativosAnuales();
+      const contadorGuardadoAnio = parseInt(mapa[String(anioObjetivo)] || "0", 10);
+      const maxEnRegistrosAnio = registros.reduce((max, r) => {
+        const seq = extraerSecuenciaDelAnio(r && r.recibo, anioObjetivo);
+        return seq > max ? seq : max;
+      }, 0);
+
+      return Math.max(
+        Number.isFinite(contadorGuardadoAnio) ? contadorGuardadoAnio : 0,
+        maxEnRegistrosAnio
+      ) + 1;
+    }
+
+    function formatearReciboAnual(anio, numero) {
+      return `REC-${anio}-${String(numero).padStart(4, "0")}`;
+    }
+
+    function generarNumeroReciboSugerido(anio = obtenerAnioActivo()) {
+      const siguiente = obtenerSiguienteNumeroEnteroAnual(anio);
+      return formatearReciboAnual(anio, siguiente);
+    }
+
+    function confirmarYPersistirCorrelativo(codigoRecibo, anio = obtenerAnioActivo()) {
+      const limpio = String(codigoRecibo || "").trim().toUpperCase();
+      const matchAnual = limpio.match(/^(?:REC-)?(\d{4})[-_/](\d+)$/);
+      const anioEfectivo = matchAnual ? Number(matchAnual[1]) : anio;
+      const seqUsada = matchAnual
+        ? parseInt(matchAnual[2], 10)
+        : extraerSecuenciaDelAnio(limpio, anioEfectivo);
+
+      if (Number.isFinite(seqUsada) && seqUsada > 0) {
+        const mapa = cargarMapaCorrelativosAnuales();
+        const actual = parseInt(mapa[String(anioEfectivo)] || "0", 10);
+        if (!Number.isFinite(actual) || seqUsada > actual) {
+          mapa[String(anioEfectivo)] = seqUsada;
+          guardarMapaCorrelativosAnuales(mapa);
+        }
+      }
     }
 
     function fmtUsd(v) {
@@ -718,8 +787,9 @@
         return;
       }
 
-      if (!document.getElementById("dRecibo").value.trim()) {
-        document.getElementById("dRecibo").value = generarNumeroReciboSugerido();
+      const anioActual = obtenerAnioActivo();
+      if (!esEdicion && !document.getElementById("dRecibo").value.trim()) {
+        document.getElementById("dRecibo").value = generarNumeroReciboSugerido(anioActual);
       }
 
       const item = actualizarReciboDesdeFormulario();
@@ -727,16 +797,34 @@
         mostrarBanner("Complete al menos el N.º de Recibo, el Representado y el Concepto.", true);
         return;
       }
+
       if (esEdicion) {
         registros[editIndex] = item;
+        confirmarYPersistirCorrelativo(item.recibo, anioActual);
         mostrarBanner("Registro actualizado correctamente.");
       } else {
+        // Evita duplicar correlativo si ya existiera
+        const existeMismoCodigo = registros.some(
+          r => String(r.recibo || "").trim().toUpperCase() === item.recibo.toUpperCase()
+        );
+        if (existeMismoCodigo) {
+          item.recibo = generarNumeroReciboSugerido(anioActual);
+          document.getElementById("dRecibo").value = item.recibo;
+          document.getElementById("reciboPreview").textContent = construirRecibo(item);
+        }
         registros.unshift(item);
-        mostrarBanner("Nuevo registro guardado.");
+        confirmarYPersistirCorrelativo(item.recibo, anioActual);
+        mostrarBanner(`Nuevo registro guardado (${item.recibo}).`);
       }
+
       editIndex = -1;
       guardarStorage();
       renderTodo();
+
+      if (!esEdicion) {
+        document.getElementById("dRecibo").value = generarNumeroReciboSugerido(obtenerAnioActivo());
+        actualizarReciboDesdeFormulario();
+      }
     }
 
     function seleccionarFila(idx) {
@@ -761,13 +849,13 @@
 
     function limpiarRegistro() {
       editIndex = -1;
-      document.getElementById("dRecibo").value = generarNumeroReciboSugerido();
       document.getElementById("dCedula").value = "";
       document.getElementById("dRepresentado").value = "";
       document.getElementById("dTelefono").value = "";
       document.getElementById("dExpediente").value = "";
       document.getElementById("dFecha").value = hoyISO();
       document.getElementById("dFechaAbono").value = hoyISO();
+      document.getElementById("dRecibo").value = generarNumeroReciboSugerido(obtenerAnioActivo());
       document.getElementById("dConcepto").value = "";
       document.getElementById("dMontoUsd").value = "0";
       document.getElementById("dAbonoUsd").value = "0";
@@ -907,11 +995,18 @@
       document.getElementById(id).addEventListener("input", actualizarReciboDesdeFormulario);
     });
 
+    document.getElementById("dFecha").addEventListener("change", () => {
+      if (editIndex < 0) {
+        document.getElementById("dRecibo").value = generarNumeroReciboSugerido(obtenerAnioActivo());
+        actualizarReciboDesdeFormulario();
+      }
+    });
+
     window.addEventListener("DOMContentLoaded", () => {
       document.getElementById("dFecha").value = hoyISO();
       document.getElementById("dFechaAbono").value = hoyISO();
       cargar();
-      document.getElementById("dRecibo").value = generarNumeroReciboSugerido();
+      document.getElementById("dRecibo").value = generarNumeroReciboSugerido(obtenerAnioActivo());
       renderTodo();
       actualizarReciboDesdeFormulario();
     });
