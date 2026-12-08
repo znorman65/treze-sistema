@@ -374,6 +374,7 @@
         </div>
 
         <div class="btn-group">
+          <button type="button" id="btnNuevoRegistro" class="btn-dark" onclick="nuevoRegistro()">Nuevo</button>
           <button type="button" id="btnGuardarRegistro" class="btn-gold" onclick="guardarRegistro()">Guardar Registro</button>
           <button type="button" id="btnLimpiarRegistro" class="btn-light" onclick="limpiarRegistro()">Limpiar</button>
           <button type="button" id="btnEliminarRegistro" class="btn-danger" onclick="eliminarRegistro()">Eliminar</button>
@@ -792,6 +793,11 @@
       return item;
     }
 
+    function nuevoRegistro() {
+      limpiarRegistro();
+      mostrarBanner(`Listo para nuevo registro (${document.getElementById("dRecibo").value}).`);
+    }
+
     function guardarRegistro() {
       const p = obtenerPermisosDiligencias();
       const esEdicion = editIndex >= 0 && Boolean(registros[editIndex]);
@@ -815,10 +821,10 @@
         return;
       }
 
+      let mensajeEstado = "Registro actualizado correctamente.";
       if (esEdicion) {
         registros[editIndex] = item;
         confirmarYPersistirCorrelativo(item.recibo, anioActual);
-        mostrarBanner("Registro actualizado correctamente.");
       } else {
         const existeMismoCodigo = registros.some(
           r => String(r.recibo || "").trim().toUpperCase() === item.recibo.toUpperCase()
@@ -830,19 +836,14 @@
         }
         registros.unshift(item);
         confirmarYPersistirCorrelativo(item.recibo, anioActual);
-        mostrarBanner(`Nuevo registro guardado (${item.recibo}).`);
+        mensajeEstado = `Nuevo registro guardado (${item.recibo}).`;
       }
 
       editIndex = -1;
       guardarStorage();
       renderTodo();
-
-      if (!esEdicion) {
-        aplicarCorrelativoAutomatico();
-        actualizarReciboDesdeFormulario();
-      } else {
-        aplicarCorrelativoAutomatico();
-      }
+      limpiarRegistro();
+      mostrarBanner(mensajeEstado);
     }
 
     function seleccionarFila(idx) {
@@ -983,6 +984,7 @@
       mostrarBanner(`Abriendo WhatsApp para ${phone}...`);
     }
 
+    window.nuevoRegistro = nuevoRegistro;
     window.guardarRegistro = guardarRegistro;
     window.limpiarRegistro = limpiarRegistro;
     window.eliminarRegistro = eliminarRegistro;
