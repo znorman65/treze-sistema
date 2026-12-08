@@ -294,6 +294,17 @@
       <section class="panel">
         <div class="panel-title">Registro de Diligencia / Abono</div>
 
+        <div class="form-row-2">
+          <div>
+            <label for="dRecibo">N.º de Recibo *</label>
+            <input type="text" id="dRecibo" placeholder="REC-2026-0001" />
+          </div>
+          <div>
+            <label for="dCedula">Cédula / RIF</label>
+            <input type="text" id="dCedula" placeholder="V-00.000.000" />
+          </div>
+        </div>
+
         <div class="form-row">
           <label for="dRepresentado">Representado / Cliente *</label>
           <input type="text" id="dRepresentado" placeholder="Nombre del representado" />
@@ -301,12 +312,23 @@
 
         <div class="form-row-2">
           <div>
+            <label for="dTelefono">Teléfono / WhatsApp</label>
+            <input type="tel" id="dTelefono" placeholder="+584140000000" />
+          </div>
+          <div>
             <label for="dExpediente">N.º Expediente / Ref.</label>
             <input type="text" id="dExpediente" placeholder="EJZP-2026-..." />
           </div>
+        </div>
+
+        <div class="form-row-2">
           <div>
-            <label for="dFecha">Fecha</label>
+            <label for="dFecha">Fecha Diligencia / Registro</label>
             <input type="date" id="dFecha" />
+          </div>
+          <div>
+            <label for="dFechaAbono">Fecha del Abono</label>
+            <input type="date" id="dFechaAbono" />
           </div>
         </div>
 
@@ -359,6 +381,7 @@
         <div id="reciboPreview" class="recibo-box">Seleccione o cree un registro para generar el recibo resumen.</div>
         <div class="btn-group">
           <button type="button" class="btn-gold" onclick="copiarRecibo()">Copiar Recibo WhatsApp</button>
+          <button type="button" class="btn-dark" onclick="enviarReciboWhatsApp()">Enviar por WhatsApp</button>
         </div>
       </section>
 
@@ -366,7 +389,7 @@
         <div class="panel-title">Historial de Diligencias y Abonos (<span id="dCount">0</span>)</div>
 
         <div class="toolbar">
-          <input type="text" id="dBuscar" placeholder="Buscar representado, concepto, expediente..." oninput="renderTabla()" />
+          <input type="text" id="dBuscar" placeholder="Buscar recibo, cédula, representado, concepto, expediente..." oninput="renderTabla()" />
           <select id="dFiltroEstado" onchange="renderTabla()">
             <option value="">Todos los Estados</option>
             <option value="Acordada / Pendiente">Acordada / Pendiente</option>
@@ -379,11 +402,11 @@
           <table>
             <thead>
               <tr>
-                <th>Fecha</th>
-                <th>Representado</th>
+                <th>Recibo / Fecha</th>
+                <th>Representado / Cédula</th>
                 <th>Diligencia / Concepto</th>
                 <th>Acordado</th>
-                <th>Abonado</th>
+                <th>Abonado / Fecha</th>
                 <th>Saldo USD</th>
                 <th>Estado</th>
               </tr>
@@ -597,12 +620,28 @@
       return new Date().toISOString().slice(0, 10);
     }
 
+    function generarNumeroReciboSugerido() {
+      const year = new Date().getFullYear();
+      const correlativo = String(registros.length + 1).padStart(4, "0");
+      return `REC-${year}-${correlativo}`;
+    }
+
     function fmtUsd(v) {
       return "$ " + Number(v || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
     function fmtBs(v) {
       return "Bs. " + Number(v || 0).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function normalizarTelefonoWhatsApp(tel) {
+      let digits = String(tel || "").replace(/\D+/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("00")) digits = digits.slice(2);
+      if (digits.startsWith("04") && digits.length === 11) {
+        digits = "58" + digits.slice(1);
+      }
+      return digits;
     }
 
     function mostrarBanner(msg, esErr = false) {
@@ -631,8 +670,12 @@
         "*ESCRITORIO JURÍDICO ZERPA PONTE*",
         "Control de Diligencias y Abonos",
         "----------------------------------------",
-        `Fecha: ${item.fecha || hoyISO()}`,
+        item.recibo ? `N.º Recibo: ${item.recibo}` : "",
+        `Fecha Diligencia/Reg.: ${item.fecha || hoyISO()}`,
+        (Number(item.abonoUsd) || 0) > 0 || item.fechaAbono ? `Fecha del Abono: ${item.fechaAbono || item.fecha || hoyISO()}` : "",
         `Representado: ${item.representado || "-"}`,
+        item.cedula ? `Cédula/RIF: ${item.cedula}` : "",
+        item.telefono ? `Teléfono/WhatsApp: ${item.telefono}` : "",
         item.expediente ? `Expediente/Ref: ${item.expediente}` : "",
         `Concepto: ${item.concepto || "-"}`,
         `Acordado: ${fmtUsd(item.montoUsd)}`,
@@ -645,9 +688,13 @@
 
     function actualizarReciboDesdeFormulario() {
       const item = {
+        recibo: document.getElementById("dRecibo").value.trim(),
+        cedula: document.getElementById("dCedula").value.trim(),
         representado: document.getElementById("dRepresentado").value.trim(),
+        telefono: document.getElementById("dTelefono").value.trim(),
         expediente: document.getElementById("dExpediente").value.trim(),
         fecha: document.getElementById("dFecha").value || hoyISO(),
+        fechaAbono: document.getElementById("dFechaAbono").value || hoyISO(),
         concepto: document.getElementById("dConcepto").value.trim(),
         montoUsd: parseFloat(document.getElementById("dMontoUsd").value) || 0,
         abonoUsd: parseFloat(document.getElementById("dAbonoUsd").value) || 0,
@@ -671,9 +718,13 @@
         return;
       }
 
+      if (!document.getElementById("dRecibo").value.trim()) {
+        document.getElementById("dRecibo").value = generarNumeroReciboSugerido();
+      }
+
       const item = actualizarReciboDesdeFormulario();
-      if (!item.representado || !item.concepto) {
-        mostrarBanner("Complete al menos el Representado y el Concepto.", true);
+      if (!item.representado || !item.concepto || !item.recibo) {
+        mostrarBanner("Complete al menos el N.º de Recibo, el Representado y el Concepto.", true);
         return;
       }
       if (esEdicion) {
@@ -692,9 +743,13 @@
       const item = registros[idx];
       if (!item) return;
       editIndex = idx;
+      document.getElementById("dRecibo").value = item.recibo || "";
+      document.getElementById("dCedula").value = item.cedula || "";
       document.getElementById("dRepresentado").value = item.representado || "";
+      document.getElementById("dTelefono").value = item.telefono || "";
       document.getElementById("dExpediente").value = item.expediente || "";
       document.getElementById("dFecha").value = item.fecha || hoyISO();
+      document.getElementById("dFechaAbono").value = item.fechaAbono || item.fecha || hoyISO();
       document.getElementById("dConcepto").value = item.concepto || "";
       document.getElementById("dMontoUsd").value = item.montoUsd || 0;
       document.getElementById("dAbonoUsd").value = item.abonoUsd || 0;
@@ -706,9 +761,13 @@
 
     function limpiarRegistro() {
       editIndex = -1;
+      document.getElementById("dRecibo").value = generarNumeroReciboSugerido();
+      document.getElementById("dCedula").value = "";
       document.getElementById("dRepresentado").value = "";
+      document.getElementById("dTelefono").value = "";
       document.getElementById("dExpediente").value = "";
       document.getElementById("dFecha").value = hoyISO();
+      document.getElementById("dFechaAbono").value = hoyISO();
       document.getElementById("dConcepto").value = "";
       document.getElementById("dMontoUsd").value = "0";
       document.getElementById("dAbonoUsd").value = "0";
@@ -754,7 +813,7 @@
       const est = document.getElementById("dFiltroEstado").value;
       const filtrados = registros.map((r, idx) => ({ r, idx })).filter(({ r }) => {
         const matchEst = !est || r.estado === est;
-        const blob = `${r.representado} ${r.concepto} ${r.expediente} ${r.estado}`.toLowerCase();
+        const blob = `${r.recibo || ""} ${r.cedula || ""} ${r.representado || ""} ${r.telefono || ""} ${r.concepto || ""} ${r.expediente || ""} ${r.estado || ""}`.toLowerCase();
         return matchEst && (!q || blob.includes(q));
       });
 
@@ -769,11 +828,11 @@
         const saldo = Math.max(0, (Number(r.montoUsd) || 0) - (Number(r.abonoUsd) || 0));
         return `
           <tr onclick="seleccionarFila(${idx})">
-            <td style="white-space:nowrap;">${r.fecha || ""}</td>
-            <td><strong>${r.representado || ""}</strong><br><span style="color:#64748b;font-size:11px;">${r.expediente || ""}</span></td>
+            <td style="white-space:nowrap;">${r.fecha || ""}${r.recibo ? `<br><span style="color:#b8860b;font-weight:bold;font-size:11px;">${r.recibo}</span>` : ""}</td>
+            <td><strong>${r.representado || ""}</strong>${r.cedula ? `<br><span style="color:#475569;font-size:11px;">CI: ${r.cedula}</span>` : ""}${r.expediente ? `<br><span style="color:#64748b;font-size:11px;">${r.expediente}</span>` : ""}${r.telefono ? `<br><span style="color:#64748b;font-size:11px;">Tel: ${r.telefono}</span>` : ""}</td>
             <td>${r.concepto || ""}</td>
             <td>${fmtUsd(r.montoUsd)}</td>
-            <td>${fmtUsd(r.abonoUsd)}</td>
+            <td>${fmtUsd(r.abonoUsd)}${(Number(r.abonoUsd) || 0) > 0 && (r.fechaAbono || r.fecha) ? `<br><span style="color:#475569;font-size:11px;">Abono: ${r.fechaAbono || r.fecha}</span>` : ""}</td>
             <td><strong>${fmtUsd(saldo)}</strong></td>
             <td>${r.estado || ""}</td>
           </tr>
@@ -793,6 +852,19 @@
       }).catch(() => {
         mostrarBanner("Copie el texto directamente del recuadro.", true);
       });
+    }
+
+    function enviarReciboWhatsApp() {
+      const telRaw = document.getElementById("dTelefono").value.trim();
+      const phone = normalizarTelefonoWhatsApp(telRaw);
+      if (!phone) {
+        mostrarBanner("Ingrese un número de teléfono / WhatsApp válido para enviar el recibo.", true);
+        return;
+      }
+      const txt = document.getElementById("reciboPreview").textContent;
+      const url = `https://wa.me/${phone}?text=${encodeURIComponent(txt)}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+      mostrarBanner("Abriendo WhatsApp con el recibo listo para enviar.");
     }
 
     function exportarJSON() {
@@ -816,9 +888,9 @@
         mostrarBanner("No tiene permiso para exportar archivos en Diligencias.", true);
         return;
       }
-      const headers = ["Fecha", "Representado", "Expediente", "Concepto", "Monto_USD", "Abono_USD", "Tasa_BCV", "Estado", "Notas"];
+      const headers = ["Recibo", "Cedula", "Fecha", "Fecha_Abono", "Representado", "Telefono", "Expediente", "Concepto", "Monto_USD", "Abono_USD", "Tasa_BCV", "Estado", "Notas"];
       const rows = registros.map(r => [
-        r.fecha || "", r.representado || "", r.expediente || "", r.concepto || "",
+        r.recibo || "", r.cedula || "", r.fecha || "", r.fechaAbono || "", r.representado || "", r.telefono || "", r.expediente || "", r.concepto || "",
         r.montoUsd || 0, r.abonoUsd || 0, r.tasa || 0, r.estado || "", (r.notas || "").replace(/"/g, '""')
       ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
       const csv = [headers.join(","), ...rows].join("\n");
@@ -831,13 +903,15 @@
       URL.revokeObjectURL(url);
     }
 
-    ["dRepresentado", "dExpediente", "dFecha", "dConcepto", "dMontoUsd", "dAbonoUsd", "dTasa", "dEstado", "dNotas"].forEach(id => {
+    ["dRecibo", "dCedula", "dRepresentado", "dTelefono", "dExpediente", "dFecha", "dFechaAbono", "dConcepto", "dMontoUsd", "dAbonoUsd", "dTasa", "dEstado", "dNotas"].forEach(id => {
       document.getElementById(id).addEventListener("input", actualizarReciboDesdeFormulario);
     });
 
     window.addEventListener("DOMContentLoaded", () => {
       document.getElementById("dFecha").value = hoyISO();
+      document.getElementById("dFechaAbono").value = hoyISO();
       cargar();
+      document.getElementById("dRecibo").value = generarNumeroReciboSugerido();
       renderTodo();
       actualizarReciboDesdeFormulario();
     });
