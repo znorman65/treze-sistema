@@ -262,6 +262,59 @@
     }
     .status-ok { background: var(--success-bg); color: var(--success); border: 1px solid #86efac; display: block; }
     .status-err { background: var(--danger-bg); color: var(--danger); border: 1px solid #fca5a5; display: block; }
+
+    /* Panel Estado de Cuenta Versátil */
+    .ec-section {
+      margin-top: 22px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .ec-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .ec-controls select, .ec-controls input {
+      max-width: 300px;
+    }
+    .ec-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .ec-mini-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-top: 3px solid var(--gold);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .ec-mini-label {
+      font-size: 10px;
+      font-weight: bold;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+    .ec-mini-val {
+      font-size: 16px;
+      font-weight: bold;
+      color: var(--text-main);
+      margin-top: 2px;
+    }
+    .ec-text-preview {
+      margin-top: 12px;
+      background: #0b1120;
+      color: #f8fafc;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 12px;
+      white-space: pre-wrap;
+    }
   </style>
 </head>
 <body>
@@ -419,6 +472,58 @@
             </thead>
             <tbody id="tbodyDiligencias"></tbody>
           </table>
+        </div>
+
+        <!-- Estado de Cuenta Versátil por Cliente / Representado -->
+        <div class="ec-section" id="seccionEstadoCuenta">
+          <div class="panel-title">Estado de Cuenta de Cliente / Representado</div>
+
+          <div class="ec-controls">
+            <select id="ecSelectCliente" onchange="onCambiarClienteEstadoCuenta()">
+              <option value="">-- Seleccione un Representado / Cliente --</option>
+            </select>
+            <input type="text" id="ecFiltroExtra" placeholder="Filtrar por expediente, recibo o concepto..." oninput="renderEstadoCuentaCliente()" />
+            <select id="ecFiltroEstado" onchange="renderEstadoCuentaCliente()">
+              <option value="">Todos los movimientos</option>
+              <option value="Acordada / Pendiente">Acordada / Pendiente</option>
+              <option value="Abono Parcial">Abono Parcial</option>
+              <option value="Cumplida / Cancelada">Cumplida / Cancelada</option>
+            </select>
+          </div>
+
+          <div id="ecCabeceraCliente" style="font-size:12px; color:#334155; margin-bottom:10px; font-weight:bold;">
+            Seleccione un cliente o haga clic en una fila del historial para ver su estado de cuenta.
+          </div>
+
+          <div class="ec-summary-grid" id="ecResumenKPIs"></div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Recibo</th>
+                  <th>Fecha</th>
+                  <th>Expediente</th>
+                  <th>Concepto</th>
+                  <th>Acordado</th>
+                  <th>Abonado</th>
+                  <th>Saldo USD</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody id="ecTbodyMovimientos">
+                <tr><td colspan="8" style="text-align:center;padding:14px;color:#64748b;">Sin cliente seleccionado.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div id="ecTextoPreview" class="ec-text-preview">El resumen de estado de cuenta aparecerá aquí al seleccionar un cliente.</div>
+
+          <div class="btn-group">
+            <button type="button" class="btn-gold" onclick="copiarEstadoCuentaWhatsApp()">Copiar Estado de Cuenta</button>
+            <button type="button" class="btn-dark" onclick="enviarEstadoCuentaWhatsApp()">Enviar Estado por WhatsApp</button>
+            <button type="button" class="btn-light" onclick="imprimirEstadoCuenta()">Imprimir / PDF</button>
+          </div>
         </div>
       </section>
     </div>
@@ -600,6 +705,7 @@
     const CORRELATIVO_ANUAL_KEY = "TREZE_DILIGENCIAS_CORRELATIVO_ANUAL_V1";
     let registros = [];
     let editIndex = -1;
+    let clienteSeleccionadoEC = "";
 
     function obtenerPermisosDiligencias() {
       return window.PERMISOS_ACTUALES || {
@@ -839,6 +945,7 @@
         mensajeEstado = `Nuevo registro guardado (${item.recibo}).`;
       }
 
+      clienteSeleccionadoEC = item.representado;
       editIndex = -1;
       guardarStorage();
       renderTodo();
@@ -865,6 +972,13 @@
       document.getElementById("dEstado").value = item.estado || "Acordada / Pendiente";
       document.getElementById("dNotas").value = item.notas || "";
       actualizarReciboDesdeFormulario();
+
+      if (item.representado) {
+        clienteSeleccionadoEC = item.representado;
+        const sel = document.getElementById("ecSelectCliente");
+        if (sel) sel.value = item.representado;
+        renderEstadoCuentaCliente();
+      }
     }
 
     function limpiarRegistro() {
@@ -948,9 +1062,248 @@
       }).join("");
     }
 
+    /* --- Lógica Versátil de Estado de Cuenta --- */
+    function poblarSelectorClientesEC() {
+      const sel = document.getElementById("ecSelectCliente");
+      if (!sel) return;
+
+      const mapaClientes = new Map();
+      registros.forEach((r) => {
+        const nombre = String(r.representado || "").trim();
+        if (!nombre) return;
+        const clave = nombre.toUpperCase();
+        if (!mapaClientes.has(clave)) {
+          mapaClientes.set(clave, nombre);
+        }
+      });
+
+      const clientesOrdenados = Array.from(mapaClientes.values()).sort((a, b) =>
+        a.localeCompare(b, "es", { sensitivity: "base" })
+      );
+
+      const valorPrevio = clienteSeleccionadoEC || sel.value;
+      sel.innerHTML = `<option value="">-- Seleccione un Representado / Cliente (${clientesOrdenados.length}) --</option>` +
+        clientesOrdenados.map(nombre => `<option value="${nombre.replace(/"/g, "&quot;")}">${nombre}</option>`).join("");
+
+      if (valorPrevio && clientesOrdenados.some(n => n.toUpperCase() === valorPrevio.toUpperCase())) {
+        const exacto = clientesOrdenados.find(n => n.toUpperCase() === valorPrevio.toUpperCase());
+        sel.value = exacto;
+        clienteSeleccionadoEC = exacto;
+      } else if (clientesOrdenados.length && !clienteSeleccionadoEC) {
+        sel.value = clientesOrdenados[0];
+        clienteSeleccionadoEC = clientesOrdenados[0];
+      }
+    }
+
+    function onCambiarClienteEstadoCuenta() {
+      const sel = document.getElementById("ecSelectCliente");
+      clienteSeleccionadoEC = sel ? sel.value : "";
+      renderEstadoCuentaCliente();
+    }
+
+    function obtenerMovimientosClienteActual() {
+      const nombreObj = String(clienteSeleccionadoEC || "").trim().toLowerCase();
+      if (!nombreObj) return { cliente: null, movimientos: [] };
+
+      const qExtra = (document.getElementById("ecFiltroExtra")?.value || "").trim().toLowerCase();
+      const estFiltro = document.getElementById("ecFiltroEstado")?.value || "";
+
+      const delCliente = registros.filter(
+        r => String(r.representado || "").trim().toLowerCase() === nombreObj
+      );
+
+      const ultimo = delCliente[0] || {};
+      const clienteMeta = {
+        nombre: ultimo.representado || clienteSeleccionadoEC,
+        cedula: ultimo.cedula || "",
+        telefono: ultimo.telefono || "",
+        expediente: ultimo.expediente || ""
+      };
+
+      const filtrados = delCliente.filter((r) => {
+        const matchEst = !estFiltro || r.estado === estFiltro;
+        const blob = `${r.recibo || ""} ${r.expediente || ""} ${r.concepto || ""} ${r.notas || ""} ${r.estado || ""}`.toLowerCase();
+        return matchEst && (!qExtra || blob.includes(qExtra));
+      });
+
+      return { cliente: clienteMeta, movimientos: filtrados, todosDelCliente: delCliente };
+    }
+
+    function construirTextoEstadoCuenta(clienteMeta, movimientos) {
+      const tasaRef = parseFloat(document.getElementById("dTasa")?.value) ||
+        (movimientos[0] && Number(movimientos[0].tasa)) || 0;
+
+      const totAcordado = movimientos.reduce((acc, r) => acc + (Number(r.montoUsd) || 0), 0);
+      const totAbonado = movimientos.reduce((acc, r) => acc + (Number(r.abonoUsd) || 0), 0);
+      const totSaldo = movimientos.reduce(
+        (acc, r) => acc + Math.max(0, (Number(r.montoUsd) || 0) - (Number(r.abonoUsd) || 0)),
+        0
+      );
+
+      const lineasMov = movimientos.map((m) => {
+        const s = Math.max(0, (Number(m.montoUsd) || 0) - (Number(m.abonoUsd) || 0));
+        return `• [${m.recibo || "S/N"}] ${m.fecha || ""} | ${m.concepto || "-"} | Acord: ${fmtUsd(m.montoUsd)} | Abon: ${fmtUsd(m.abonoUsd)} | Saldo: ${fmtUsd(s)} (${m.estado || ""})`;
+      });
+
+      return [
+        "*ESCRITORIO JURÍDICO ZERPA PONTE*",
+        "ESTADO DE CUENTA DE REPRESENTADO",
+        "----------------------------------------",
+        `Representado: ${clienteMeta.nombre || "-"}`,
+        clienteMeta.cedula ? `Cédula/RIF: ${clienteMeta.cedula}` : "",
+        clienteMeta.expediente ? `Expediente Ref.: ${clienteMeta.expediente}` : "",
+        `Fecha Emisión: ${hoyISO()}`,
+        "----------------------------------------",
+        "MOVIMIENTOS:",
+        ...(lineasMov.length ? lineasMov : ["Sin movimientos con el filtro actual."]),
+        "----------------------------------------",
+        `Total Acordado: ${fmtUsd(totAcordado)}`,
+        `Total Abonado: ${fmtUsd(totAbonado)}`,
+        `*SALDO PENDIENTE: ${fmtUsd(totSaldo)}* (${fmtBs(totSaldo * tasaRef)})`
+      ].filter(Boolean).join("\n");
+    }
+
+    function renderEstadoCuentaCliente() {
+      const cab = document.getElementById("ecCabeceraCliente");
+      const kpisEl = document.getElementById("ecResumenKPIs");
+      const tbodyEl = document.getElementById("ecTbodyMovimientos");
+      const previewEl = document.getElementById("ecTextoPreview");
+
+      const { cliente, movimientos } = obtenerMovimientosClienteActual();
+
+      if (!cliente || !cliente.nombre) {
+        if (cab) cab.textContent = "Seleccione un cliente o haga clic en una fila del historial para ver su estado de cuenta.";
+        if (kpisEl) kpisEl.innerHTML = "";
+        if (tbodyEl) tbodyEl.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:14px;color:#64748b;">Sin cliente seleccionado.</td></tr>`;
+        if (previewEl) previewEl.textContent = "El resumen de estado de cuenta aparecerá aquí al seleccionar un cliente.";
+        return;
+      }
+
+      const tasaRef = parseFloat(document.getElementById("dTasa")?.value) ||
+        (movimientos[0] && Number(movimientos[0].tasa)) || 0;
+
+      const totAcordado = movimientos.reduce((acc, r) => acc + (Number(r.montoUsd) || 0), 0);
+      const totAbonado = movimientos.reduce((acc, r) => acc + (Number(r.abonoUsd) || 0), 0);
+      const totSaldo = movimientos.reduce(
+        (acc, r) => acc + Math.max(0, (Number(r.montoUsd) || 0) - (Number(r.abonoUsd) || 0)),
+        0
+      );
+
+      if (cab) {
+        cab.textContent = `Cliente: ${cliente.nombre}` +
+          (cliente.cedula ? ` • CI/RIF: ${cliente.cedula}` : "") +
+          (cliente.telefono ? ` • Tel: ${cliente.telefono}` : "") +
+          ` • Movimientos mostrados: ${movimientos.length}`;
+      }
+
+      if (kpisEl) {
+        kpisEl.innerHTML = [
+          { label: "Total Acordado", val: fmtUsd(totAcordado) },
+          { label: "Total Abonado", val: fmtUsd(totAbonado) },
+          { label: "Saldo Pendiente USD", val: fmtUsd(totSaldo) },
+          { label: "Saldo Ref. Bs.", val: fmtBs(totSaldo * tasaRef) }
+        ].map(item => `
+          <div class="ec-mini-card">
+            <div class="ec-mini-label">${item.label}</div>
+            <div class="ec-mini-val">${item.val}</div>
+          </div>
+        `).join("");
+      }
+
+      if (tbodyEl) {
+        if (!movimientos.length) {
+          tbodyEl.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:14px;color:#64748b;">No hay movimientos que coincidan con el filtro.</td></tr>`;
+        } else {
+          tbodyEl.innerHTML = movimientos.map((m) => {
+            const saldo = Math.max(0, (Number(m.montoUsd) || 0) - (Number(m.abonoUsd) || 0));
+            return `
+              <tr>
+                <td style="white-space:nowrap;font-weight:bold;color:#b8860b;">${m.recibo || "-"}</td>
+                <td style="white-space:nowrap;">${m.fecha || ""}</td>
+                <td>${m.expediente || "-"}</td>
+                <td>${m.concepto || "-"}</td>
+                <td>${fmtUsd(m.montoUsd)}</td>
+                <td>${fmtUsd(m.abonoUsd)}</td>
+                <td><strong>${fmtUsd(saldo)}</strong></td>
+                <td>${m.estado || "-"}</td>
+              </tr>
+            `;
+          }).join("");
+        }
+      }
+
+      if (previewEl) {
+        previewEl.textContent = construirTextoEstadoCuenta(cliente, movimientos);
+      }
+    }
+
+    function copiarEstadoCuentaWhatsApp() {
+      const txt = document.getElementById("ecTextoPreview")?.textContent || "";
+      if (!txt.trim()) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => {
+          mostrarBanner("Estado de cuenta copiado al portapapeles.");
+        }).catch(() => {
+          mostrarBanner("Copie el estado de cuenta directamente del recuadro.", true);
+        });
+      }
+    }
+
+    function enviarEstadoCuentaWhatsApp() {
+      const { cliente } = obtenerMovimientosClienteActual();
+      if (!cliente || !cliente.nombre) {
+        mostrarBanner("Seleccione primero un cliente para enviar su estado de cuenta.", true);
+        return;
+      }
+      const telForm = document.getElementById("dTelefono")?.value.trim() || "";
+      const phone = normalizarTelefonoWhatsApp(telForm || cliente.telefono);
+      if (!phone) {
+        mostrarBanner("El cliente no tiene teléfono / WhatsApp registrado.", true);
+        return;
+      }
+      const txt = document.getElementById("ecTextoPreview")?.textContent || "";
+      const url = `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(txt)}`;
+      const win = window.open(url, "_blank");
+      if (!win) {
+        window.location.href = url;
+      }
+      mostrarBanner(`Abriendo WhatsApp con estado de cuenta para ${cliente.nombre}...`);
+    }
+
+    function imprimirEstadoCuenta() {
+      const txt = document.getElementById("ecTextoPreview")?.textContent || "";
+      if (!txt.trim()) return;
+      const w = window.open("", "_blank", "width=780,height=680");
+      if (!w) {
+        mostrarBanner("Permita ventanas emergentes para imprimir el estado de cuenta.", true);
+        return;
+      }
+      const safeTxt = txt.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      w.document.write(`
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+          <meta charset="UTF-8" />
+          <title>Estado de Cuenta — Escritorio Jurídico Zerpa Ponte</title>
+          <style>
+            body { font-family: Arial, Helvetica, sans-serif; padding: 28px; color: #0f172a; }
+            pre { white-space: pre-wrap; font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.5; border: 1px solid #cbd5e1; padding: 18px; border-radius: 8px; }
+          </style>
+        </head>
+        <body>
+          <pre>${safeTxt}</pre>
+          <script>window.onload = function () { window.print(); };<\/script>
+        </body>
+        </html>
+      `);
+      w.document.close();
+    }
+
     function renderTodo() {
       renderKPIs();
       renderTabla();
+      poblarSelectorClientesEC();
+      renderEstadoCuentaCliente();
     }
 
     function copiarRecibo() {
@@ -992,6 +1345,11 @@
     window.renderTabla = renderTabla;
     window.copiarRecibo = copiarRecibo;
     window.enviarReciboWhatsApp = enviarReciboWhatsApp;
+    window.onCambiarClienteEstadoCuenta = onCambiarClienteEstadoCuenta;
+    window.renderEstadoCuentaCliente = renderEstadoCuentaCliente;
+    window.copiarEstadoCuentaWhatsApp = copiarEstadoCuentaWhatsApp;
+    window.enviarEstadoCuentaWhatsApp = enviarEstadoCuentaWhatsApp;
+    window.imprimirEstadoCuenta = imprimirEstadoCuenta;
 
     function exportarJSON() {
       const p = obtenerPermisosDiligencias();
@@ -1033,7 +1391,10 @@
     window.exportarCSV = exportarCSV;
 
     ["dRecibo", "dCedula", "dRepresentado", "dTelefono", "dExpediente", "dFecha", "dFechaAbono", "dConcepto", "dMontoUsd", "dAbonoUsd", "dTasa", "dEstado", "dNotas"].forEach(id => {
-      document.getElementById(id).addEventListener("input", actualizarReciboDesdeFormulario);
+      document.getElementById(id).addEventListener("input", () => {
+        actualizarReciboDesdeFormulario();
+        if (id === "dTasa") renderEstadoCuentaCliente();
+      });
     });
 
     document.getElementById("dFecha").addEventListener("change", () => {
@@ -1216,4 +1577,4 @@
   })();
   </script>
 </body>
-</html>
+</html>    
