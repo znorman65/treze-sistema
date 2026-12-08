@@ -603,7 +603,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyABkHu_KEBx4Muz5sJKStWrlswmVMj4my0",
@@ -619,6 +619,7 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
     const COLECCION_DILIGENCIAS = "diligencias_abonos_treze";
+    let unsubscribeDiligencias = null;
 
     function resolverPermisosDiligencias(email, rawData) {
       const mail = String(email || "").trim().toLowerCase();
@@ -670,6 +671,17 @@
       return encodeURIComponent(String(recibo || "").trim().toUpperCase());
     }
 
+    function extraerListaDesdeSnap(snap) {
+      const lista = [];
+      snap.forEach((d) => {
+        const val = d.data();
+        if (val && (val.representado || val.concepto || val.recibo)) {
+          lista.push(val);
+        }
+      });
+      return lista;
+    }
+
     window.TREZE_FIRESTORE_API = {
       async cargarPermisoUsuario(email) {
         const mail = String(email || "").trim().toLowerCase();
@@ -682,14 +694,25 @@
       },
       async listarDiligenciasRemotas() {
         const snap = await getDocs(collection(db, COLECCION_DILIGENCIAS));
-        const lista = [];
-        snap.forEach((d) => {
-          const val = d.data();
-          if (val && (val.representado || val.concepto || val.recibo)) {
-            lista.push(val);
+        return extraerListaDesdeSnap(snap);
+      },
+      iniciarEscuchaDiligenciasRemotas(onDatosRemotos) {
+        if (typeof unsubscribeDiligencias === "function") {
+          unsubscribeDiligencias();
+          unsubscribeDiligencias = null;
+        }
+        unsubscribeDiligencias = onSnapshot(
+          collection(db, COLECCION_DILIGENCIAS),
+          (snap) => {
+            const lista = extraerListaDesdeSnap(snap);
+            if (typeof onDatosRemotos === "function") {
+              onDatosRemotos(lista);
+            }
+          },
+          (err) => {
+            console.warn("Escucha en tiempo real de diligencias pausada o sin permiso:", err);
           }
-        });
-        return lista;
+        );
       },
       async guardarDiligenciaRemota(item) {
         if (!item || !item.recibo) return;
@@ -703,6 +726,10 @@
 
     onAuthStateChanged(auth, async (user) => {
       if (!user || !user.email) {
+        if (typeof unsubscribeDiligencias === "function") {
+          unsubscribeDiligencias();
+          unsubscribeDiligencias = null;
+        }
         window.location.replace("../");
         return;
       }
@@ -756,9 +783,20 @@
       if (typeof window.sincronizarConFirestore === "function") {
         window.sincronizarConFirestore();
       }
+      if (
+        window.TREZE_FIRESTORE_API &&
+        typeof window.TREZE_FIRESTORE_API.iniciarEscuchaDiligenciasRemotas === "function" &&
+        typeof window.aplicarRemotosEnVivo === "function"
+      ) {
+        window.TREZE_FIRESTORE_API.iniciarEscuchaDiligenciasRemotas(window.aplicarRemotosEnVivo);
+      }
     });
 
     window.cerrarSesionPortal = async function cerrarSesionPortal() {
+      if (typeof unsubscribeDiligencias === "function") {
+        unsubscribeDiligencias();
+        unsubscribeDiligencias = null;
+      }
       await signOut(auth);
       window.location.replace("../");
     };
@@ -966,25 +1004,29 @@
       return Array.from(mapa.values());
     }
 
+    window.aplicarRemotosEnVivo = function aplicarRemotosEnVivo(remotos) {
+      const antesCount = registros.length;
+      registros = fusionarRegistros(registros, remotos);
+      guardarStorage();
+      registros.forEach(r => {
+        if (r && r.recibo) confirmarYPersistirCorrelativo(r.recibo, obtenerAnioActivo());
+      });
+      if (editIndex < 0) {
+        aplicarCorrelativoAutomatico();
+      }
+      renderTodo();
+      if (Array.isArray(remotos) && remotos.length > 0 && registros.length > antesCount) {
+        mostrarBanner(`Base de datos sincronizada en línea (${registros.length} registros).`);
+      }
+    };
+
     window.sincronizarConFirestore = async function sincronizarConFirestore() {
       if (!window.TREZE_FIRESTORE_API || typeof window.TREZE_FIRESTORE_API.listarDiligenciasRemotas !== "function") {
         return;
       }
       try {
         const remotos = await window.TREZE_FIRESTORE_API.listarDiligenciasRemotas();
-        const antesCount = registros.length;
-        registros = fusionarRegistros(registros, remotos);
-        guardarStorage();
-        registros.forEach(r => {
-          if (r && r.recibo) confirmarYPersistirCorrelativo(r.recibo, obtenerAnioActivo());
-        });
-        if (editIndex < 0) {
-          aplicarCorrelativoAutomatico();
-        }
-        renderTodo();
-        if (remotos.length > 0 && registros.length > antesCount) {
-          mostrarBanner(`Base de datos sincronizada (${registros.length} registros disponibles).`);
-        }
+        window.aplicarRemotosEnVivo(remotos);
       } catch (e) {
         console.warn("Sincronización remota en segundo plano no disponible:", e);
       }
