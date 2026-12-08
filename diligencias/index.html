@@ -369,6 +369,7 @@
       </div>
       <div class="header-actions">
         <a href="../" class="btn-portal">← Portal TREZE</a>
+        <button type="button" class="btn-light" onclick="sincronizarDiligenciasAhora()">↻ Sincronizar</button>
         <div id="treze-god-permisos-wrap" style="display:none;">
           <button
             type="button"
@@ -600,211 +601,6 @@
     </div>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyABkHu_KEBx4Muz5sJKStWrlswmVMj4my0",
-      authDomain: "treze-sistema.firebaseapp.com",
-      projectId: "treze-sistema",
-      storageBucket: "treze-sistema.firebasestorage.app",
-      messagingSenderId: "18941685867",
-      appId: "1:18941685867:web:bd116c7ff53c6dfd03412e"
-    };
-
-    const GOD_EMAILS = ["norman.zerpa@gmail.com"];
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-    const COLECCION_DILIGENCIAS = "diligencias_abonos_treze";
-    let unsubscribeDiligencias = null;
-
-    function resolverPermisosDiligencias(email, rawData) {
-      const mail = String(email || "").trim().toLowerCase();
-      const data = rawData || {};
-      const isGod = GOD_EMAILS.includes(mail) || data.isGod === true;
-
-      if (isGod) {
-        return {
-          email: mail,
-          isGod: true,
-          activo: true,
-          moduloHabilitado: true,
-          canRead: true,
-          canCreate: true,
-          canUpdate: true,
-          canDelete: true,
-          canExport: true,
-          canEdit: true
-        };
-      }
-
-      const activo = data.activo !== false;
-      const moduloHabilitado = activo && Boolean(data.modulosPermitidos && data.modulosPermitidos.diligencias);
-      const cfg = (data.permisosPorModulo && data.permisosPorModulo.diligencias) || {};
-      const legacyEdit = activo && Boolean(data.canEdit);
-      const legacyDelete = activo && Boolean(data.canDelete);
-
-      const canRead = moduloHabilitado && (cfg.canRead !== undefined ? Boolean(cfg.canRead) : true);
-      const canCreate = moduloHabilitado && (cfg.canCreate !== undefined ? Boolean(cfg.canCreate) : legacyEdit);
-      const canUpdate = moduloHabilitado && (cfg.canUpdate !== undefined ? Boolean(cfg.canUpdate) : legacyEdit);
-      const canDelete = moduloHabilitado && (cfg.canDelete !== undefined ? Boolean(cfg.canDelete) : legacyDelete);
-      const canExport = moduloHabilitado && (cfg.canExport !== undefined ? Boolean(cfg.canExport) : canRead);
-
-      return {
-        email: mail,
-        isGod: false,
-        activo,
-        moduloHabilitado,
-        canRead,
-        canCreate,
-        canUpdate,
-        canDelete,
-        canExport,
-        canEdit: canCreate || canUpdate
-      };
-    }
-
-    function docIdRecibo(recibo) {
-      return String(recibo || "").trim().toUpperCase().replace(/[\/#?[\]]/g, "_");
-    }
-
-    function leerDocsSnap(snap) {
-      const items = [];
-      snap.forEach((d) => {
-        const data = d.data() || {};
-        if (Array.isArray(data.registros)) {
-          data.registros.forEach((r) => {
-            if (r && typeof r === "object") items.push(r);
-          });
-        } else if (data.representado || data.concepto || data.recibo) {
-          items.push(data);
-        }
-      });
-      return items;
-    }
-
-    window.TREZE_FIRESTORE_API = {
-      async cargarPermisoUsuario(email) {
-        const mail = String(email || "").trim().toLowerCase();
-        const snap = await getDoc(doc(db, "permisos_usuarios", mail));
-        return { exists: snap.exists(), data: snap.exists() ? snap.data() : null };
-      },
-      async guardarPermisoUsuario(email, payload) {
-        const mail = String(email || "").trim().toLowerCase();
-        await setDoc(doc(db, "permisos_usuarios", mail), payload, { merge: true });
-      },
-      async listarDiligenciasRemotas() {
-        const snap = await getDocs(collection(db, COLECCION_DILIGENCIAS));
-        return leerDocsSnap(snap);
-      },
-      iniciarEscuchaDiligenciasRemotas(onDatosRemotos) {
-        if (typeof unsubscribeDiligencias === "function") {
-          unsubscribeDiligencias();
-          unsubscribeDiligencias = null;
-        }
-        unsubscribeDiligencias = onSnapshot(
-          collection(db, COLECCION_DILIGENCIAS),
-          (snap) => {
-            if (typeof onDatosRemotos === "function") {
-              onDatosRemotos(leerDocsSnap(snap));
-            }
-          },
-          (err) => {
-            console.warn("Error en onSnapshot diligencias:", err);
-          }
-        );
-      },
-      async guardarDiligenciaRemota(item) {
-        if (!item || !item.recibo) return;
-        await setDoc(doc(db, COLECCION_DILIGENCIAS, docIdRecibo(item.recibo)), item, { merge: true });
-      },
-      async eliminarDiligenciaRemota(recibo) {
-        if (!recibo) return;
-        await deleteDoc(doc(db, COLECCION_DILIGENCIAS, docIdRecibo(recibo)));
-      }
-    };
-
-    onAuthStateChanged(auth, async (user) => {
-      if (!user || !user.email) {
-        if (typeof unsubscribeDiligencias === "function") {
-          unsubscribeDiligencias();
-          unsubscribeDiligencias = null;
-        }
-        window.location.replace("../");
-        return;
-      }
-
-      const mail = String(user.email).trim().toLowerCase();
-      let permisos = resolverPermisosDiligencias(mail, { isGod: GOD_EMAILS.includes(mail), activo: true });
-
-      if (!GOD_EMAILS.includes(mail)) {
-        try {
-          const snap = await getDoc(doc(db, "permisos_usuarios", mail));
-          permisos = resolverPermisosDiligencias(mail, snap.exists() ? snap.data() : { activo: false });
-        } catch (e) {
-          console.error("Error leyendo permisos de diligencias:", e);
-          permisos = resolverPermisosDiligencias(mail, { activo: false });
-        }
-      }
-
-      window.PERMISOS_ACTUALES = {
-        ...permisos,
-        modulosPermitidos: { diligencias: permisos.moduloHabilitado },
-        permisosPorModulo: {
-          diligencias: {
-            canRead: permisos.canRead,
-            canCreate: permisos.canCreate,
-            canUpdate: permisos.canUpdate,
-            canDelete: permisos.canDelete,
-            canExport: permisos.canExport
-          }
-        }
-      };
-
-      const guard = document.getElementById("treze-auth-guard");
-      if (!permisos.canRead) {
-        if (guard) {
-          guard.style.display = "flex";
-          guard.innerHTML = '<div class="guard-card">Sin permiso activo para el módulo de Diligencias y Abonos. Contacte al administrador.</div>';
-        }
-        return;
-      }
-
-      if (guard) {
-        guard.style.display = "none";
-      }
-
-      if (typeof window.aplicarPermisosDiligenciasUI === "function") {
-        window.aplicarPermisosDiligenciasUI(window.PERMISOS_ACTUALES);
-      }
-      if (typeof window.actualizarVisibilidadBotonGodPermisos === "function") {
-        window.actualizarVisibilidadBotonGodPermisos(window.PERMISOS_ACTUALES);
-      }
-      if (typeof window.sincronizarConFirestore === "function") {
-        window.sincronizarConFirestore();
-      }
-      if (
-        window.TREZE_FIRESTORE_API &&
-        typeof window.TREZE_FIRESTORE_API.iniciarEscuchaDiligenciasRemotas === "function" &&
-        typeof window.aplicarRemotosEnVivo === "function"
-      ) {
-        window.TREZE_FIRESTORE_API.iniciarEscuchaDiligenciasRemotas(window.aplicarRemotosEnVivo);
-      }
-    });
-
-    window.cerrarSesionPortal = async function cerrarSesionPortal() {
-      if (typeof unsubscribeDiligencias === "function") {
-        unsubscribeDiligencias();
-        unsubscribeDiligencias = null;
-      }
-      await signOut(auth);
-      window.location.replace("../");
-    };
-  </script>
-
   <script>
     const STORAGE_KEY = "TREZE_DILIGENCIAS_ABONOS_V1";
     const CORRELATIVO_ANUAL_KEY = "TREZE_DILIGENCIAS_CORRELATIVO_ANUAL_V1";
@@ -812,6 +608,45 @@
     let registros = [];
     let editIndex = -1;
     let clienteSeleccionadoEC = "";
+
+    window.TREZE_DILIGENCIAS_HOOKS = window.TREZE_DILIGENCIAS_HOOKS || {
+      onSaveDiligencia: null,
+      onDeleteDiligencia: null,
+      onSaveConfig: null,
+      onSyncNow: null
+    };
+
+    function normalizarRegistroDiligencia(r, idx = 0) {
+      const item = (r && typeof r === "object") ? r : {};
+      const uidBase = String(item.uid || item.recibo || `dil_${Date.now()}_${idx}`).trim();
+      return {
+        ...item,
+        uid: uidBase,
+        recibo: String(item.recibo || "").trim(),
+        cedula: String(item.cedula || "").trim(),
+        representado: String(item.representado || "").trim(),
+        telefono: String(item.telefono || "").trim(),
+        expediente: String(item.expediente || "").trim(),
+        fecha: String(item.fecha || hoyISO()).trim(),
+        fechaAbono: String(item.fechaAbono || item.fecha || hoyISO()).trim(),
+        concepto: String(item.concepto || "").trim(),
+        montoUsd: Number(item.montoUsd) || 0,
+        abonoUsd: Number(item.abonoUsd) || 0,
+        tasa: Number(item.tasa) || obtenerTasaReferencialActiva(),
+        estado: String(item.estado || "Acordada / Pendiente").trim(),
+        notas: String(item.notas || "").trim()
+      };
+    }
+
+    function deduplicarDiligencias(lista) {
+      const mapa = new Map();
+      (Array.isArray(lista) ? lista : []).forEach((item, idx) => {
+        const norm = normalizarRegistroDiligencia(item, idx);
+        const clave = norm.uid || norm.recibo.toUpperCase() || `idx_${idx}`;
+        mapa.set(clave, { ...(mapa.get(clave) || {}), ...norm });
+      });
+      return Array.from(mapa.values());
+    }
 
     function obtenerPermisosDiligencias() {
       return window.PERMISOS_ACTUALES || {
@@ -973,56 +808,53 @@
 
     function cargar() {
       try {
-        registros = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-        if (!Array.isArray(registros)) registros = [];
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        registros = deduplicarDiligencias(Array.isArray(parsed) ? parsed : []);
       } catch {
         registros = [];
       }
     }
 
     function guardarStorage() {
+      registros = deduplicarDiligencias(registros);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(registros));
     }
 
-    function mezclarConRemotos(remotos) {
-      const listaRemota = Array.isArray(remotos) ? remotos : [];
-      const porRecibo = new Map();
-      const sinRecibo = [];
-
-      const agregarItem = (item) => {
-        if (!item || typeof item !== "object") return;
-        const rec = String(item.recibo || "").trim().toUpperCase();
-        if (rec) {
-          porRecibo.set(rec, { ...(porRecibo.get(rec) || {}), ...item });
-        } else {
-          sinRecibo.push(item);
+    window.refrescarDiligenciasDesdeNube = function refrescarDiligenciasDesdeNube(datosNube) {
+      if (datosNube) {
+        if (typeof datosNube.tasa === "number" && datosNube.tasa > 0) {
+          localStorage.setItem(TASA_REF_KEY, String(datosNube.tasa));
+          const inputTasa = document.getElementById("dTasa");
+          if (inputTasa) inputTasa.value = datosNube.tasa;
         }
-      };
+        if (Array.isArray(datosNube.registros)) {
+          registros = deduplicarDiligencias(datosNube.registros);
+          guardarStorage();
+        }
+      } else {
+        cargar();
+        cargarTasaReferencial();
+      }
 
-      listaRemota.forEach(agregarItem);
-      registros.forEach(agregarItem);
+      registros.forEach((r) => {
+        if (r && r.recibo) confirmarYPersistirCorrelativo(r.recibo, obtenerAnioActivo());
+      });
 
-      registros = [...porRecibo.values(), ...sinRecibo];
-      guardarStorage();
       if (editIndex < 0) {
         aplicarCorrelativoAutomatico();
       }
       renderTodo();
-    }
-
-    window.aplicarRemotosEnVivo = function aplicarRemotosEnVivo(remotos) {
-      mezclarConRemotos(remotos);
+      actualizarReciboDesdeFormulario();
     };
 
-    window.sincronizarConFirestore = async function sincronizarConFirestore() {
-      if (!window.TREZE_FIRESTORE_API || typeof window.TREZE_FIRESTORE_API.listarDiligenciasRemotas !== "function") {
-        return;
-      }
-      try {
-        const remotos = await window.TREZE_FIRESTORE_API.listarDiligenciasRemotas();
-        mezclarConRemotos(remotos);
-      } catch (e) {
-        console.warn("Error cargando diligencias desde Firestore:", e);
+    window.sincronizarDiligenciasAhora = async function sincronizarDiligenciasAhora() {
+      if (typeof window.TREZE_DILIGENCIAS_HOOKS.onSyncNow === "function") {
+        await window.TREZE_DILIGENCIAS_HOOKS.onSyncNow();
+        mostrarBanner("Sincronizado con la nube.");
+      } else {
+        cargar();
+        renderTodo();
+        mostrarBanner("Datos locales actualizados.");
       }
     };
 
@@ -1074,7 +906,7 @@
       mostrarBanner(`Listo para nuevo registro (${document.getElementById("dRecibo").value}).`);
     }
 
-    function guardarRegistro() {
+    async function guardarRegistro() {
       const p = obtenerPermisosDiligencias();
       const esEdicion = editIndex >= 0 && Boolean(registros[editIndex]);
       if (esEdicion && !p.canUpdate) {
@@ -1092,38 +924,51 @@
         document.getElementById("dRecibo").value = generarNumeroReciboSugerido(anioActual);
       }
 
-      const item = actualizarReciboDesdeFormulario();
-      if (!item.representado || !item.concepto || !item.recibo) {
+      const rawItem = actualizarReciboDesdeFormulario();
+      if (!rawItem.representado || !rawItem.concepto || !rawItem.recibo) {
         mostrarBanner("Complete al menos el Representado y el Concepto.", true);
         return;
       }
 
       let mensajeEstado = "Registro actualizado correctamente.";
+      let itemGuardado;
+
       if (esEdicion) {
-        registros[editIndex] = item;
-        confirmarYPersistirCorrelativo(item.recibo, anioActual);
+        const previo = registros[editIndex] || {};
+        itemGuardado = normalizarRegistroDiligencia({
+          ...previo,
+          ...rawItem,
+          uid: previo.uid || `dil_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`
+        }, editIndex);
+        registros[editIndex] = itemGuardado;
+        confirmarYPersistirCorrelativo(itemGuardado.recibo, anioActual);
       } else {
         const existeMismoCodigo = registros.some(
-          r => String(r.recibo || "").trim().toUpperCase() === item.recibo.toUpperCase()
+          r => String(r.recibo || "").trim().toUpperCase() === rawItem.recibo.toUpperCase()
         );
         if (existeMismoCodigo) {
-          item.recibo = generarNumeroReciboSugerido(anioActual);
-          document.getElementById("dRecibo").value = item.recibo;
-          document.getElementById("reciboPreview").textContent = construirRecibo(item);
+          rawItem.recibo = generarNumeroReciboSugerido(anioActual);
+          document.getElementById("dRecibo").value = rawItem.recibo;
+          document.getElementById("reciboPreview").textContent = construirRecibo(rawItem);
         }
-        registros.unshift(item);
-        confirmarYPersistirCorrelativo(item.recibo, anioActual);
-        mensajeEstado = `Nuevo registro guardado (${item.recibo}).`;
+        itemGuardado = normalizarRegistroDiligencia({
+          ...rawItem,
+          uid: `dil_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`
+        }, 0);
+        registros.unshift(itemGuardado);
+        confirmarYPersistirCorrelativo(itemGuardado.recibo, anioActual);
+        mensajeEstado = `Nuevo registro guardado (${itemGuardado.recibo}).`;
       }
 
-      clienteSeleccionadoEC = item.representado;
+      clienteSeleccionadoEC = itemGuardado.representado;
       editIndex = -1;
       guardarStorage();
-      if (window.TREZE_FIRESTORE_API && typeof window.TREZE_FIRESTORE_API.guardarDiligenciaRemota === "function") {
-        window.TREZE_FIRESTORE_API.guardarDiligenciaRemota(item).catch(err => console.warn("No se pudo respaldar en Firestore:", err));
-      }
       renderTodo();
       limpiarRegistro();
+
+      if (typeof window.TREZE_DILIGENCIAS_HOOKS.onSaveDiligencia === "function") {
+        await window.TREZE_DILIGENCIAS_HOOKS.onSaveDiligencia(itemGuardado);
+      }
       mostrarBanner(mensajeEstado);
     }
 
@@ -1171,7 +1016,7 @@
       actualizarReciboDesdeFormulario();
     }
 
-    function eliminarRegistro() {
+    async function eliminarRegistro() {
       const p = obtenerPermisosDiligencias();
       if (!p.canDelete) {
         mostrarBanner("No tiene permiso para eliminar registros en Diligencias.", true);
@@ -1186,11 +1031,12 @@
       registros.splice(editIndex, 1);
       editIndex = -1;
       guardarStorage();
-      if (eliminado && eliminado.recibo && window.TREZE_FIRESTORE_API && typeof window.TREZE_FIRESTORE_API.eliminarDiligenciaRemota === "function") {
-        window.TREZE_FIRESTORE_API.eliminarDiligenciaRemota(eliminado.recibo).catch(err => console.warn("No se pudo borrar en Firestore:", err));
-      }
       limpiarRegistro();
       renderTodo();
+
+      if (eliminado && eliminado.uid && typeof window.TREZE_DILIGENCIAS_HOOKS.onDeleteDiligencia === "function") {
+        await window.TREZE_DILIGENCIAS_HOOKS.onDeleteDiligencia(eliminado.uid);
+      }
       mostrarBanner("Registro eliminado.");
     }
 
@@ -1572,10 +1418,13 @@
       });
     });
 
-    document.getElementById("dTasa").addEventListener("input", () => {
+    document.getElementById("dTasa").addEventListener("input", async () => {
       guardarTasaReferencial();
       actualizarReciboDesdeFormulario();
       renderEstadoCuentaCliente();
+      if (typeof window.TREZE_DILIGENCIAS_HOOKS.onSaveConfig === "function") {
+        await window.TREZE_DILIGENCIAS_HOOKS.onSaveConfig({ tasa: obtenerTasaReferencialActiva() });
+      }
     });
 
     document.getElementById("dFecha").addEventListener("change", () => {
@@ -1594,6 +1443,246 @@
       renderTodo();
       actualizarReciboDesdeFormulario();
     });
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      collection,
+      getDoc,
+      getDocs,
+      setDoc,
+      deleteDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyABkHu_KEBx4Muz5sJKStWrlswmVMj4my0",
+      authDomain: "treze-sistema.firebaseapp.com",
+      projectId: "treze-sistema",
+      storageBucket: "treze-sistema.firebasestorage.app",
+      messagingSenderId: "18941685867",
+      appId: "1:18941685867:web:bd116c7ff53c6dfd03412e"
+    };
+
+    const CORREO_NIVEL_DIOS = "norman.zerpa@gmail.com";
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const CONFIG_DOC_REF = doc(db, "sistema_treze", "diligencias_config_v1");
+    const REGISTROS_COL_REF = collection(db, "sistema_treze", "diligencias_abonos_v1", "registros");
+
+    let registrosMapNube = new Map();
+    let configNube = null;
+    let unsubConfig = null;
+    let unsubRegistros = null;
+
+    function registroDocRef(uid) {
+      return doc(db, "sistema_treze", "diligencias_abonos_v1", "registros", uid);
+    }
+
+    function publicarEstadoNube() {
+      if (typeof window.refrescarDiligenciasDesdeNube === "function") {
+        window.refrescarDiligenciasDesdeNube({
+          tasa: configNube && typeof configNube.tasa === "number" ? configNube.tasa : undefined,
+          registros: Array.from(registrosMapNube.values())
+        });
+      }
+    }
+
+    function resolverPermisosDiligencias(email, rawData) {
+      const mail = String(email || "").trim().toLowerCase();
+      const data = rawData || {};
+      const isGod = mail === CORREO_NIVEL_DIOS || data.isGod === true;
+
+      if (isGod) {
+        return {
+          email: mail,
+          isGod: true,
+          activo: true,
+          moduloHabilitado: true,
+          canRead: true,
+          canCreate: true,
+          canUpdate: true,
+          canDelete: true,
+          canExport: true,
+          canEdit: true
+        };
+      }
+
+      const activo = data.activo !== false;
+      const moduloHabilitado = activo && Boolean(data.modulosPermitidos && data.modulosPermitidos.diligencias);
+      const cfg = (data.permisosPorModulo && data.permisosPorModulo.diligencias) || {};
+      const legacyEdit = activo && Boolean(data.canEdit);
+      const legacyDelete = activo && Boolean(data.canDelete);
+
+      const canRead = moduloHabilitado && (cfg.canRead !== undefined ? Boolean(cfg.canRead) : true);
+      const canCreate = moduloHabilitado && (cfg.canCreate !== undefined ? Boolean(cfg.canCreate) : legacyEdit);
+      const canUpdate = moduloHabilitado && (cfg.canUpdate !== undefined ? Boolean(cfg.canUpdate) : legacyEdit);
+      const canDelete = moduloHabilitado && (cfg.canDelete !== undefined ? Boolean(cfg.canDelete) : legacyDelete);
+      const canExport = moduloHabilitado && (cfg.canExport !== undefined ? Boolean(cfg.canExport) : canRead);
+
+      return {
+        email: mail,
+        isGod: false,
+        activo,
+        moduloHabilitado,
+        canRead,
+        canCreate,
+        canUpdate,
+        canDelete,
+        canExport,
+        canEdit: canCreate || canUpdate
+      };
+    }
+
+    window.TREZE_FIRESTORE_API = {
+      async cargarPermisoUsuario(email) {
+        const mail = String(email || "").trim().toLowerCase();
+        const snap = await getDoc(doc(db, "permisos_usuarios", mail));
+        return { exists: snap.exists(), data: snap.exists() ? snap.data() : null };
+      },
+      async guardarPermisoUsuario(email, payload) {
+        const mail = String(email || "").trim().toLowerCase();
+        await setDoc(doc(db, "permisos_usuarios", mail), payload, { merge: true });
+      }
+    };
+
+    window.TREZE_DILIGENCIAS_HOOKS.onSaveConfig = async function (cfg) {
+      if (!auth.currentUser || !(window.PERMISOS_ACTUALES && window.PERMISOS_ACTUALES.canEdit)) return;
+      await setDoc(CONFIG_DOC_REF, {
+        tasa: Number(cfg.tasa) || 48.5,
+        updatedAt: new Date().toISOString(),
+        actualizadoPor: auth.currentUser.email
+      }, { merge: true });
+    };
+
+    window.TREZE_DILIGENCIAS_HOOKS.onSaveDiligencia = async function (item) {
+      if (!auth.currentUser || !(window.PERMISOS_ACTUALES && window.PERMISOS_ACTUALES.canEdit) || !item || !item.uid) return;
+      const payload = {
+        ...item,
+        updatedAt: new Date().toISOString(),
+        actualizadoPor: auth.currentUser.email
+      };
+      registrosMapNube.set(item.uid, payload);
+      await setDoc(registroDocRef(item.uid), payload, { merge: true });
+    };
+
+    window.TREZE_DILIGENCIAS_HOOKS.onDeleteDiligencia = async function (uid) {
+      if (!auth.currentUser || !(window.PERMISOS_ACTUALES && window.PERMISOS_ACTUALES.canDelete) || !uid) return;
+      registrosMapNube.delete(uid);
+      await deleteDoc(registroDocRef(uid));
+    };
+
+    window.TREZE_DILIGENCIAS_HOOKS.onSyncNow = async function () {
+      if (!auth.currentUser) return;
+      const cfgSnap = await getDoc(CONFIG_DOC_REF);
+      if (cfgSnap.exists()) configNube = cfgSnap.data();
+      const colSnap = await getDocs(REGISTROS_COL_REF);
+      const fresco = new Map();
+      colSnap.forEach((d) => {
+        const data = d.data();
+        const uid = (data && data.uid) || d.id;
+        if (data && (data.representado || data.concepto || data.recibo)) {
+          fresco.set(uid, { ...data, uid });
+        }
+      });
+      if (fresco.size > 0) registrosMapNube = fresco;
+      publicarEstadoNube();
+    };
+
+    async function iniciarEscucha() {
+      if (typeof unsubConfig === "function") unsubConfig();
+      if (typeof unsubRegistros === "function") unsubRegistros();
+
+      unsubConfig = onSnapshot(CONFIG_DOC_REF, (snap) => {
+        if (snap.exists()) {
+          configNube = snap.data() || {};
+          publicarEstadoNube();
+        }
+      });
+
+      unsubRegistros = onSnapshot(REGISTROS_COL_REF, (snapshot) => {
+        snapshot.docChanges().forEach((change) => {
+          const data = change.doc.data();
+          const uid = (data && data.uid) || change.doc.id;
+          if (change.type === "added" || change.type === "modified") {
+            if (data) registrosMapNube.set(uid, { ...data, uid });
+          } else if (change.type === "removed") {
+            registrosMapNube.delete(uid);
+          }
+        });
+        publicarEstadoNube();
+      });
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user || !user.email) {
+        if (typeof unsubConfig === "function") unsubConfig();
+        if (typeof unsubRegistros === "function") unsubRegistros();
+        window.location.replace("../");
+        return;
+      }
+
+      const mail = String(user.email).trim().toLowerCase();
+      let permisos = resolverPermisosDiligencias(mail, { isGod: mail === CORREO_NIVEL_DIOS, activo: true });
+
+      if (mail !== CORREO_NIVEL_DIOS) {
+        try {
+          const snap = await getDoc(doc(db, "permisos_usuarios", mail));
+          permisos = resolverPermisosDiligencias(mail, snap.exists() ? snap.data() : { activo: false });
+        } catch (e) {
+          console.error("Error leyendo permisos de diligencias:", e);
+          permisos = resolverPermisosDiligencias(mail, { activo: false });
+        }
+      }
+
+      window.PERMISOS_ACTUALES = {
+        ...permisos,
+        modulosPermitidos: { diligencias: permisos.moduloHabilitado },
+        permisosPorModulo: {
+          diligencias: {
+            canRead: permisos.canRead,
+            canCreate: permisos.canCreate,
+            canUpdate: permisos.canUpdate,
+            canDelete: permisos.canDelete,
+            canExport: permisos.canExport
+          }
+        }
+      };
+
+      const guard = document.getElementById("treze-auth-guard");
+      if (!permisos.canRead) {
+        if (guard) {
+          guard.style.display = "flex";
+          guard.innerHTML = '<div class="guard-card">Sin permiso activo para el módulo de Diligencias y Abonos. Contacte al administrador.</div>';
+        }
+        return;
+      }
+
+      if (guard) {
+        guard.style.display = "none";
+      }
+
+      if (typeof window.aplicarPermisosDiligenciasUI === "function") {
+        window.aplicarPermisosDiligenciasUI(window.PERMISOS_ACTUALES);
+      }
+      if (typeof window.actualizarVisibilidadBotonGodPermisos === "function") {
+        window.actualizarVisibilidadBotonGodPermisos(window.PERMISOS_ACTUALES);
+      }
+      await iniciarEscucha();
+    });
+
+    window.cerrarSesionPortal = async function cerrarSesionPortal() {
+      if (typeof unsubConfig === "function") unsubConfig();
+      if (typeof unsubRegistros === "function") unsubRegistros();
+      await signOut(auth);
+      window.location.replace("../");
+    };
   </script>
 
   <script>
